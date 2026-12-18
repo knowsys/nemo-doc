@@ -8,7 +8,8 @@ A name such as `alice` has a meaning only within one program. Data that is share
 
 ## Names for the whole web
 
-An IRI is written between `<` and `>`. Since IRIs are long, a *prefix* can stand for their beginning:
+An IRI is written between `<` and `>`. 
+Since IRIs are long, a *prefix* can be used to abbreviate them:
 
 ```nemo
 @prefix fam: <https://example.org/family/> .
@@ -16,35 +17,45 @@ An IRI is written between `<` and `>`. Since IRIs are long, a *prefix* can stand
 parent(fam:alice, fam:bob) .
 ```
 
-`fam:alice` is another way to write `<https://example.org/family/alice>`. Both are the same value.
+So `fam:alice` is another way to write `<https://example.org/family/alice>`. Both are the same value.
 
 ## Reading an RDF file
 
-RDF data consists of *triples*: a thing, a property, and a value. An example is "Alice, parent, Bob". An import reads each triple as a fact with three arguments:
+RDF data consists of *triples*: 
+a subject, a predicate, and an object. 
+An example is "Alice, parent, Bob". 
+An import reads each triple as a fact with three arguments:
 
 <Example name="guide/rdf" files={["family.ttl"]} />
 
-The property says what a triple is about. It is practical to begin with rules that sort the triples into predicates such as `parent` and `fullName`. The other rules are then as easy to read as before.
+The middle part of a triple says what the triple is about.
+RDF calls it the predicate of the triple, and the relation that it names, such as `fam:parent`, a *property*.
+The predicate of a triple is not a predicate of Nemo: all triples are facts of the one predicate `triple`.
+It is therefore practical to begin with rules that sort the triples into predicates such as `parent` and `fullName`.
+The other rules are then as easy to read as before.
 
-RDF data says itself what kind each value is, so the import needs no formats. In the file, `"Alice Lee"` is a text and `1992` a number.
+RDF data says itself what kind each value is, so the import needs no formats.
+In the file, `"Alice Lee"` is a string and `1992` a number.
 
 The file does not give a name to Eiko's mother. It writes `_:mother`, which is a *blank node*: it stands for something that has no IRI. Nemo reads it as a null. The same blank node in several triples becomes the same null, so the rule for `unnamedParent` can still find out when she was born.
 
 ## Asking Wikidata
 
-Many data collections on the web can be queried in the language [SPARQL](https://www.w3.org/TR/sparql11-query/). An import can contain such a query. The following program asks Wikidata for the ancestors of the mathematician Ada Lovelace and the musician Moby, and finds those that they have in common.
+Many data collections on the web can be queried in the language [SPARQL](https://www.w3.org/TR/sparql11-query/). An import can contain such a query. The following program asks Wikidata for the ancestors of the mathematician Ada Lovelace and the musician Moby, and finds the most recent ones that they have in common.
 
 <Example name="guide/wikidata" />
 
-The rules are those of the first chapter. Only the facts now come from Wikidata:
+The rules for `ancestor` and `shared` are those of the first chapter, with `$first` and `$second` in place of Alice and Finley.
+Only the facts now come from Wikidata:
 
 - Wikidata identifies things by numbers such as [Q7259](https://www.wikidata.org/wiki/Q7259) for Ada Lovelace. The properties P22 and P25 are *father* and *mother*.
+- The two `@parameter` statements at the top give the names `$first` and `$second` to the two people. A *parameter* stands for the same value everywhere in the program, so to ask about other people, only the numbers in these two lines have to change. A later chapter has more on [parameters](/nemo-doc/guide/modules#parameters).
 - Each variable that the query selects gives one argument of the predicate.
-- The names are texts with a *language tag*, such as `"Ada Lovelace"@en`, which says what language they are in. The function `STR` gives the text without the tag.
-- The two `@parameter` statements give names to the two people. To ask about others, change the numbers there.
+- The names are strings with a *language tag*, such as `"Ada Lovelace"@mul`. The tag says what language a string is in, and Wikidata uses `mul` for names that are the same in many languages. The function `STR` gives the string without the tag.
+- The two people share several thousand ancestors. The last two rules keep only the most recent ones, which are not a parent of another shared ancestor.
 - The queries go to query-next.wikidata.org, the next version of Wikidata's query service.
 
-The program takes about half a minute. Wikidata changes all the time, so your result may differ from the one shown here.
+The program can take a minute. Wikidata changes all the time, so your result may differ from the one shown here.
 
 ### What Nemo asks for
 
@@ -58,7 +69,14 @@ You can also state yourself which values a query is about:
 
 <Example name="guide/influence" />
 
-The condition `where reached(?person)` limits the first import to the people in the predicate `reached`. The rules add further people to `reached`, and so Nemo sends another query, until nobody new is found. In this way, the program follows the chain of influences that begins with Jane Austen.
+The condition `where reached(?person)` limits the first import to the people in the predicate `reached`.
+At first, this is only Mozart.
+The rules add the people who influenced him to `reached`, and so Nemo sends another query, until nobody new is found.
+In this way, the program follows the chain of influences that begins with Mozart:
+it leads to Bach, from him to Vivaldi, and on to Corelli.
+
+The second import needs no such condition.
+The last rule only asks for the names of people that it has found, so Nemo fetches only those, as described above.
 
 :::note
 A public service answers only a limited number of queries. If you send too many, it asks to wait, and Nemo then pauses before it goes on. While you develop a program, work with a small part of the data.

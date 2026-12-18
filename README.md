@@ -44,6 +44,8 @@ import Example from '@components/Example.astro';
 <Example name="guide/json" files={["projects.json"]} />
 ```
 
+The result shows as a table for each predicate, as in Nemo Web. A line of the result that cannot be read stops the build with its position.
+
 After changing a program, write its result again:
 
 ```bash

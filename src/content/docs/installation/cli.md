@@ -1,5 +1,5 @@
 ---
-title: Command line
+title: Using Nemo from the Command Line
 description: Running programs with nmo, writing results, setting parameters and explaining facts.
 ---
 

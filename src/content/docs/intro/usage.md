@@ -3,13 +3,11 @@ title: Ways of using Nemo
 description: Nemo in the browser, on the command line, in an editor, and as a library.
 ---
 
-| | Suitable for | Installation |
-|---|---|---|
-| [Nemo in the browser](/nemo-doc/installation/browser) | Learning the language, trying out ideas, sharing programs, exploring explanations | None |
-| [Command line](/nemo-doc/installation/cli) | Large data, regular use, scripts | One executable file |
-| [VS Code](/nemo-doc/installation/vscode) | Writing longer programs | An extension |
-| [Python](/nemo-doc/installation/python) | Notebooks, data analysis with pandas and Arrow | A Python module |
-| [JavaScript](/nemo-doc/installation/wasm) | Web pages and Node.js applications | A WebAssembly package |
-| [Rust](/nemo-doc/installation/rust) | Applications in Rust | A library |
+You can use Nemo in the following ways:
 
-All of them use the same engine and the same language. If you are new to Nemo, open [Nemo Web](https://tools.iccl.inf.tu-dresden.de/nemo/) and follow the [guide](/nemo-doc/guide/facts-and-rules). To process files on your computer, [install](/nemo-doc/installation/install) the command-line tool.
+* in the [Browser](/nemo-doc/installation/browser) for learning the language, trying out ideas, and sharing programs
+* as a [command-line tool](/nemo-doc/installation/cli) for processing large data
+* with the [VS Code extension](/nemo-doc/installation/vscode) for writing Nemo programs 
+* through its [Rust API](/nemo-doc/installation/rust), [Python API](/nemo-doc/installation/python), or [WASM API](/nemo-doc/installation/wasm) for embedding it into other software
+
+If you are new to Nemo, open [Nemo Web](https://tools.iccl.inf.tu-dresden.de/nemo/) and follow the [guide](/nemo-doc/guide/facts-and-rules). To process files on your computer, [install](/nemo-doc/installation/install) the command-line tool.

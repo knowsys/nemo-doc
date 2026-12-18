@@ -4,19 +4,25 @@ description: Arithmetic, functions and formatted texts in rules.
 ---
 import Example from '@components/Example.astro';
 
-How old was each parent when a child was born? The data only has the years of birth, so the answer has to be computed.
+So far, our rules have only combined values that are already in the facts.
+Often, this is not enough, and we need to compute new values.
+The next program finds out how old each parent was when their child was born,
+although the data only has the years of birth.
 
 <Example name="guide/ages" />
 
-## Computing a value
+## Arithmetic
 
-A computation can stand wherever a value can stand. The first rule computes the third argument of the new fact:
+An *expression* such as `?born - ?parentBorn` may be used wherever a value is used.
+In the first rule, it is the third argument of the new fact:
 
 ```nemo
 ageAtBirth(?parent, ?child, ?born - ?parentBorn) :-
     parent(?child, ?parent),
     person(?child, _, ?born), person(?parent, _, ?parentBorn) .
 ```
+As expected, `+`, `*`, and `/` are also supported.
+Dividing integers returns a decimal, so `7 / 2` is `3.5`.
 
 The second rule needs the age twice: in the result, and in the condition `?age > 30`. It computes the age once and gives it a name:
 
@@ -24,11 +30,19 @@ The second rule needs the age twice: in the result, and in the condition `?age >
 ?age = ?born - ?parentBorn, ?age > 30
 ```
 
-The four operations are `+`, `-`, `*` and `/`. Dividing whole numbers gives an exact result, so `7 / 2` is `3.5`.
+The equation binds `?age` to the value that it computes,
+so the rule is still [safe](/nemo-doc/guide/facts-and-rules#safe-rules).
+The variables inside an expression must be bound themselves,
+as `?born` and `?parentBorn` are here.
+A comparison such as `?age > 30` binds nothing, because it only tests a value.
+The exact conditions are listed under [Rules](/nemo-doc/reference/rules#variables-must-have-a-value).
 
 ## Functions
 
-A function takes one or more values and gives a new one. The names of functions are written in capital letters. `STRBEFORE(?name, " ")` gives the part of a text before the first space. The table shows some others:
+A function takes one or more values and returns a new one. 
+The names of functions are (usually) written in capital letters. 
+`STRBEFORE(?name, " ")`, for example, returns the part of a text before the first space. 
+The table shows a few other functions:
 
 | Call | Result |
 |---|---|
@@ -38,9 +52,12 @@ A function takes one or more values and gives a new one. The names of functions 
 | `ROUND(2.7)` | `3` |
 | `MAX(3, 8, 5)` | `8` |
 
-A function that gives `true` or `false` can be a condition, as in `CONTAINS(?name, "Lee")`. All functions are listed under [Built-in functions](/nemo-doc/reference/builtins).
+You can find a complete list of all functions under [Built-in functions](/nemo-doc/reference/builtins).
 
-An `f` in front of a text makes it a template. Each expression between braces is replaced by its value:
+## Formatted Strings
+
+An `f` in front of the quotes marks it as a formatted text, similar [f-strings in Python](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals). 
+Each expression between braces is replaced by its value:
 
 ```nemo
 card(f"{?name}, born in {?year}") :- person(_, ?name, ?year) .
@@ -48,32 +65,21 @@ card(f"{?name}, born in {?year}") :- person(_, ?name, ?year) .
 
 ## When a function cannot work
 
-`STRLEN` gives the length of a text. But Bob's favourite is a number:
+`STRLEN` returns the length of a text. But Bob's favourite is a number:
 
 <Example name="guide/favourites" />
 
-The rule derives a fact for Alice and none for Bob. The program still runs, and Nemo shows a warning:
+The rule derives a fact for Alice and none for Bob. 
+The program still runs, and Nemo shows a warning:
 
 ```txt wrap
 [N2503] Warning: dropped 1 derivation of `length`: an argument has the wrong type
 ```
 
-This is how Nemo treats all computations without a result, such as a division by zero: a rule derives nothing for the values in question, and all other results stay as they are. So one odd value in a large file does not stop a program, but you will know about it.
-
-## Every variable needs a value
-
-The rule `ageAtBirth` can only compute a difference because its conditions give values to `?born` and `?parentBorn`. Nemo refuses a rule with a variable that has no value:
-
-```nemo
-person(alice) .
-likes(?who, ?thing) :- person(?who) .
-```
-
-```txt wrap
-[N2101] Error: head variable `?thing` is not bound in the rule body
-```
-
-A comparison such as `?thing > 1` does not help, because it only tests a value. A variable gets its value from a predicate in the body, or from an equation such as `?age = ?born - ?parentBorn`.
+This is how Nemo treats all expressions without a result, 
+such as a division by zero: 
+a rule derives nothing for the values in question, 
+while all other results stay as they are. 
 
 ## Programs that go on forever
 

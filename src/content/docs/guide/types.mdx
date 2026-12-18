@@ -14,27 +14,41 @@ Is the second argument of `person` the year of birth or the town? As programs gr
 @declare person(name: string, born: int, town: string) .
 ```
 
-`string` is the type of texts, and `int` the type of whole numbers. Names have the type `iri`, and `any` allows all values. The [reference](/nemo-doc/reference/types#types) lists the other types.
+This declaration gives each argument a name and a type: 
+`name` and `town` hold text (`string`), 
+while `born` holds a whole number (`int`). 
+Other types include `iri` for constants such as `alice`, 
+and `any` for values of any type. 
+The [reference](/nemo-doc/reference/types#types) lists all available types.
 
-The names of the arguments can now be used in facts and rules. The order does not matter, and a condition can leave out the arguments that it does not need. `person(name: ?name, born: ?year)` replaces `person(?name, ?year, _)`.
+The declaration also allows you to refer to arguments by name in facts and rules. 
+Named arguments can appear in any order. 
+In an atom, you can leave out arguments you do not need: 
+`person(name: ?name, born: ?year)` means the same as `person(?name, ?year, _)`.
 
-Nemo checks all facts and rules against the declaration. The fact `person("Daniel Tanaka", "1934", "Erfurt")` has a text in the place of the year:
+Nemo checks facts and rules against the declaration before the program runs. 
+For example, `person("Daniel Tanaka", "1934", "Erfurt")` 
+gives the year as text instead of an integer, so Nemo reports an error:
 
 ```txt wrap
 [N3202] Error: argument 2 of `person` is declared as int, but this value has type string
 ```
 
-You find the mistake before the program runs, and at the place where it was made. If the data comes from a file, the [formats of the import](/nemo-doc/guide/data#what-the-columns-contain) have to fit the declaration.
+Removing the quotes around `1934` fixes the error. 
+For imported data, the [column formats](/nemo-doc/guide/data#what-the-columns-contain) 
+must also match the declared types.
 
-Even without declarations, Nemo finds some mistakes. It works out what kind of values each argument has, and warns about a rule that can never derive a fact.
+Even without declarations, Nemo can detect some mistakes. 
+It works out the possible types of each argument and warns about 
+rules that can never derive a fact.
 
 ## Names for types
 
-In the next program, all values are names. But some of them stand for people, and the others for towns:
+The next program uses names for both people and towns. Separate types let Nemo distinguish these two roles:
 
 <Example name="guide/type-names" />
 
-`@type` defines `person` and `town` as two types, which both have names as their values. Nemo then makes sure that no rule takes a person for a town. It refuses this rule, where the arguments of `mayor` are in the wrong order:
+`@type` defines `person` and `town` as separate types, both based on `iri`. Nemo uses these types to check how values are passed between predicates. It rejects the following rule because the arguments of `mayor` are swapped:
 
 ```nemo
 governedBy(?who, ?mayor) :-
@@ -45,25 +59,26 @@ governedBy(?who, ?mayor) :-
 [N3208] Error: `?where` is used as a `town` and as a `person` in this rule
 ```
 
-The values are not changed by this. `alice` remains a name like any other, and only the rules are checked.
+These type names do not change the values themselves. `alice` remains an ordinary constant; 
+the distinction between `person` and `town` is only used when validating rules.
 
 ## Types for nested values
 
-Types are especially useful for [tuples and maps](/nemo-doc/guide/structures). A formula such as 1 + 2 · 3 can be written as a tuple whose parts are formulas again. The type `formula` describes all formulas, however deeply they are nested:
+Types can also describe the structure of [tuples and maps](/nemo-doc/guide/structures). A formula such as 1 + 2 · 3 can be represented by nested tuples. The type `formula` describes these formulas at any depth:
 
 <Example name="guide/formulas" />
 
-- The sign `|` means *or*. A formula is a number, a sum or a product.
-- The type uses its own name for the parts of sums and products.
-- The predicate `raw` contains values of all kinds. The function `isType` keeps those that are formulas. After this test, Nemo knows that the value fits the declaration of `formulas`.
+The symbol `|` means *or*: a formula is a `num` tuple containing an integer, a `plus` tuple, or a `times` tuple. The two arguments of `plus` and `times` must themselves be formulas, so the definition refers to `formula` again.
 
-The last three rules then compute the value of each formula from the values of its parts.
+The predicate `raw` contains both valid formulas and other values. The first rule uses `isType(?f, formula)` to select the valid formulas. This check also tells Nemo that the values fit the declaration of `formulas`.
+
+The remaining rules extract the parts of each formula and compute its value from the values of those parts.
 
 ## When to use declarations
 
-Nemo needs no declarations, and short programs are often easier to read without them. They are worthwhile for predicates with many arguments, for data from outside, and for programs that several people work on. Editors show a declaration, and the comment above it, when the mouse is over the name of the predicate.
+Declarations are optional, and short programs are often easier to read without them. They become more useful when predicates have many arguments, when data is imported, or when several people work on the same program. Editors can show a predicate's declaration and the comment above it when you hover over its name.
 
 ## Try it yourself
 
-- Remove the `isType` condition in the last program, and read the message.
-- Declare the predicate `trip` in the [example on lists](/nemo-doc/guide/structures#lists). The type `tuple` stands for tuples of any length.
+- Remove the `isType` condition from the formula example. Why does Nemo reject the rule?
+- Declare the predicate `trip` in the [example on lists](/nemo-doc/guide/structures#tuples-as-lists). The type `tuple` accepts tuples of any length.

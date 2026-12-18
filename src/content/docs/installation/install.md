@@ -71,18 +71,13 @@ nix run github:knowsys/nemo#python3
 nix run github:knowsys/nemo#nodejs
 ```
 
-## Docker
-
-An image with `nmo` is in the GitHub container registry. A program and its files have to be made available inside of the container:
-
-```bash
-docker run --rm -v "$PWD:/work" -w /work \
-    ghcr.io/knowsys/nemo my-program.rls
-```
+To work on Nemo itself with Nix, `nix develop` starts a shell with all tools.
 
 ## Building from source
 
-Nemo is written in Rust and needs a current stable version of it, which [rustup](https://rustup.rs/) installs. Download the source code and build the tool:
+Nemo is written in Rust.
+To build it you need the current stable version of the [Rust compiler](https://rustup.rs/). 
+Download Nemo's source code and build the tool like so:
 
 ```bash
 git clone https://github.com/knowsys/nemo.git
@@ -92,4 +87,3 @@ cargo build --release
 
 The result is the file `target/release/nmo`.
 
-To work on Nemo itself with Nix, `nix develop` starts a shell with all tools.

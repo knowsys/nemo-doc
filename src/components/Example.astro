@@ -3,9 +3,11 @@
  * An example program, with its input files, its result and a link that opens it in Nemo Web
  *
  * The program is `src/examples/<name>.rls`. Its result is in `<name>.out` beside it, as `nmo`
- * prints it. Input files are given relative to the directory of the program.
+ * prints it, and shows as a table for each predicate. Input files are given relative to the
+ * directory of the program.
  */
 import { Code, TabItem, Tabs } from "@astrojs/starlight/components";
+import Results from "@components/Results.astro";
 import { webLink } from "@lib/webLink";
 
 interface Props {
@@ -60,7 +62,7 @@ const languageOf = (file: string) =>
     {
       result && (
         <TabItem label="Result">
-          <Code code={result} lang="nemo" />
+          <Results facts={result} source={`src/examples/${name}.out`} />
         </TabItem>
       )
     }

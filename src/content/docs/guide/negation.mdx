@@ -4,26 +4,43 @@ description: Conditions that hold when a fact is missing.
 ---
 import Example from '@components/Example.astro';
 
-Who in our family has no known parents? Who has no siblings? Both questions ask for something that is missing. The rules so far cannot answer them, since every condition asks for a fact that is there.
+Who in our family has no known parents? Who has no siblings? 
+Both questions ask for something that is missing. 
+The rules so far cannot answer them, 
+since every condition asks for a fact that is there.
 
 <Example name="guide/missing" />
 
 ## Asking for a missing fact
 
-A `not` in front of a predicate turns the condition around. It holds if there is no such fact:
+A `not` in front of an atom *negates* it:
+the condition is true if the atom matches no fact.
 
 ```nemo
 unknownParents(?who) :- person(?who, _), not parent(?who, _) .
 ```
 
-The `_` means that the second argument can be anything. So the rule finds each person for whom there is no fact `parent` at all.
+The `_` means that the second argument can be anything. 
+So the rule finds each person for whom there is no fact `parent` at all.
 
-The first condition `person(?who, _)` is necessary. It says which people the rule is about. `not parent(?who, _)` alone would be true for everything that has no parents, including all texts and numbers, so Nemo refuses a rule without such a condition.
+The first condition `person(?who, _)` is necessary. 
+It says which people the rule is about. 
+`not parent(?who, _)` alone would be true for everything 
+that has no parents, including all strings and numbers. 
+A negated atom does not bind its variables, 
+so without the first condition the rule would 
+not be [safe](/nemo-doc/guide/facts-and-rules#safe-rules), 
+and Nemo refuses it.
 
-`not` also turns around a comparison or a function that gives true or false, as in `not STRENDS(?name, "Tanaka")`.
+`not` also negates a comparison or a function that returns true or false, as in `not STRENDS(?name, "Tanaka")`.
 
 :::note
-Nemo takes a fact as false if it cannot derive it. The result `unknownParents(bob)` does not mean that Bob has no parents. It means that the program knows none. This view of the data is called the *closed-world assumption*. It has the effect that additional facts can make a result disappear.
+Nemo takes a fact as false if it cannot derive it. 
+The result `unknownParents(bob)` 
+does not mean that Bob has no parents. 
+It means that the program knows none. 
+This view of the data is called the *closed-world assumption*. 
+It has the effect that additional facts can make a result disappear.
 :::
 
 ## Step by step
@@ -57,7 +74,10 @@ Is Alice an adult? If we begin with the first rule, there is no fact `adult(alic
 
 The word refers to the layers, or *strata*, in which Nemo computes the predicates. The condition is simple: if a rule uses `not p(…)`, then the facts of `p` must not depend on the result of this rule, neither directly nor through other rules. The program at the top of this page fulfils it. First comes `parent`, then `sibling`, then `onlyChild`.
 
-In our example, the two rules do not contain the information that is needed to decide the question. With the year of birth, `adult` can be defined without `not`, and `underage` can then use it.
+In our example, 
+the two rules do not contain the information that is needed to decide the question. 
+Using the year of birth, 
+`adult` can be defined without `not`, and `underage` can then use it.
 
 ## Try it yourself
 

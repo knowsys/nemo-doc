@@ -10,7 +10,7 @@
 } where reached(?person) .
 
 % label(item, name): names from the label service of Wikidata
-@import label(?item, ?name) from sparql {
+@import label from sparql {
     endpoint: <https://query-next.wikidata.org/sparql>,
     query: """
         PREFIX wikibase: <http://wikiba.se/ontology#>
@@ -19,10 +19,10 @@
                 <http://www.bigdata.com/rdf#serviceParam>
                     wikibase:language "mul,en" } }
     """
-} where reached(?item) .
+} .
 
-% Start from Jane Austen, and follow the influences:
-reached(wd:Q36322) .
+% Start from Mozart, and follow the influences:
+reached(wd:Q254) .
 reached(?other) :- influence(_, ?other) .
 
 influencedBy(STR(?name), STR(?otherName)) :-

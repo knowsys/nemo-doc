@@ -4,7 +4,8 @@ description: Rules that say that something exists, without naming it.
 ---
 import Example from '@components/Example.astro';
 
-Everyone has a mother, also if we do not know who she is. A rule can state this:
+An *existential rule* can state that something exists without naming it.
+For example, we can say that each person has a mother, even if we do not know who she is:
 
 <Example name="guide/mothers" />
 
@@ -14,47 +15,50 @@ Everyone has a mother, also if we do not know who she is. A rule can state this:
 mother(?who, !mother) :- person(?who) .
 ```
 
-The exclamation mark makes `!mother` an *existential variable*. The rule says that for each person, there exists some mother. If no fact names her, Nemo creates a new value that stands for her. This value is a *null*, and the result shows it as `_:` with a number. The number only serves to tell one null from another.
+The exclamation mark makes `!mother` an *existential variable*. 
+The rule says that for each person, there exists some mother. 
+If no fact names her, 
+Nemo creates a placeholder value that stands for her. 
+This value is called a *null*, which is displayed as `_:` with a number. 
+The number is only used to tell different nulls apart.
 
-Look at the result for Alice. Her mother is known, so the rule is already fulfilled, and Nemo adds nothing. It creates nulls for Bob and for Cho only.
+Look at the result for Alice. 
+Her mother is known, so the rule is already satisfied, and Nemo derives nothing. 
+The mothers of Bob and Cho are unknown, so Nemo creates two nulls.
 
-A null can be used like any other value. The mother of Cho has no name, but we still know that she is the grandmother of Alice. `isNull` finds out whether a value is a null.
-
-## When is a rule fulfilled?
-
-Nemo creates a null only if no known value will do. This also holds if other rules provide the value: Nemo first derives everything that follows without existential variables.
-
-If the head consists of several parts, they have to be true together, for the same value. Suppose that we had written:
-
-```nemo
-mother(?who, !mother), woman(!mother) :- person(?who) .
-```
-
-The program does not say that Cho is a woman. So there is no known value that is the mother of Alice and also a woman, and Nemo creates a null for Alice as well. With the additional fact `woman(cho)`, it does not.
+A null can be used like any other value. The mother of Cho has no name, but we still know that she is the grandmother of Alice. 
+`isNull` checks whether a value is a null.
 
 ## Numbering things
 
-Existential rules are also useful to give an identifier to things that have none. Here, two lists of people are combined, and each person gets one identifier, also if both lists contain them:
+Existential rules are also useful to give an identifier to things that have none. 
+Here, two lists of people are combined, and each person gets exactly one identifier, 
+even if both lists contain the same person:
 
 <Example name="guide/rows" />
 
-For Bob, the first rule creates an identifier. The second rule finds that there already is a row with his name and his town, and adds nothing.
+For Bob, the first rule creates a new null. 
+The second rule finds that there already is a row with his name and his town, 
+and derives nothing.
 
-This is also a common way to turn a table into a graph: every row becomes a thing with an identifier, and its columns become properties of this thing.
-
-## Rules without an end
+## Programs that don't finish
 
 It is tempting to add that mothers are people too:
 
 ```nemo
-mother(?who, !mother) :- person(?who) .
-person(?mother) :- mother(_, ?mother) .
+mother(?who, !mother), person(!mother) :- person(?who) .
 ```
 
-But then the unknown mother of Bob is a person, who has a mother, who is a person as well. Nemo creates one generation after the other, and the program does not end. Nemo does not recognize such programs. If you use existential rules in a recursion, make sure that at some point a known value fulfils them.
+But then the unknown mother of Bob is a person, 
+who has a mother, who is a person as well. 
+Nemo creates one generation after the other, 
+and the program does not finish. 
+If you use existential rules in a recursion, 
+make sure that at some point a known value satisfies them.
 
 :::note
-In research, existential rules are also known as *tuple-generating dependencies*, and the computation with them as the *chase*. They are used for reasoning with ontologies, among other things. The [example repository](https://github.com/knowsys/nemo-examples) contains programs that reason over medical ontologies in this way.
+Existential rules are also known as *tuple-generating dependencies*, 
+and the computation that computes the model of such a program is called the *chase*. 
 :::
 
 ## Try it yourself

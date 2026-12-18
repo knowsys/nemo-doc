@@ -4,7 +4,10 @@ description: Importing CSV and JSON files, and exporting results.
 ---
 import Example from '@components/Example.astro';
 
-So far, all facts were part of the program. Larger data is usually in files or on the web. This chapter reads the family from two CSV files, and then looks at files that are less tidy. If you open an example in Nemo Web, its files are opened too.
+So far, all facts were part of the program. 
+Larger data is usually stored in files or on the web. 
+This chapter reads the family relations from two CSV files, 
+and then looks at files that are less tidy. 
 
 <Example name="guide/import" files={["parents.csv", "people.csv"]} />
 
@@ -14,13 +17,29 @@ So far, all facts were part of the program. Larger data is usually in files or o
 @import parent from csv { resource: "parents.csv" } .
 ```
 
-An import names a predicate, the format of the data, and where the data is. Every line of the file becomes a fact, and every cell becomes one of its arguments. The line `alice,bob` gives the fact `parent(alice, bob)`. Rules use these facts like any others.
+An import names a predicate, 
+the format of the data, 
+and where the data is. 
+Every line of the file becomes a fact, 
+and every cell becomes one of its arguments.
+The line `alice,bob` gives the fact `parent(alice, bob)`. 
+Rules use these facts like any others.
 
-The resource can also be a web address, such as `"https://example.org/parents.csv"`. Files that are compressed with gzip, such as `parents.csv.gz`, are read directly.
+The resource can also be a web address, 
+such as `"https://example.org/parents.csv"`. 
+Files that are compressed with gzip, such as `parents.csv.gz`, 
+do not need to be unpacked first:
+Nemo decompresses them while reading.
 
 ## What the columns contain
 
-A CSV file does not say whether `1992` is a number or a text. By default, Nemo reads a cell as if it stood in a program: `alice` is a name, and `1992` is a number. This works for `parents.csv`. But the cell `Alice Lee` in the other file is neither a name nor a text in quotes, so Nemo would skip its line.
+A CSV file does not say whether `1992` is a number or a text. 
+By default, Nemo reads a cell as if it appeared in a program: 
+`alice` is a constant, and `1992` is an integer. 
+This works for `parents.csv`. 
+But the cell `Alice Lee` in the other file is neither 
+a valid constant nor a valid string, which must be enclosed in quotation marks.
+So Nemo would skip its line.
 
 The option `format` says how to read each column:
 
@@ -31,7 +50,7 @@ The option `format` says how to read each column:
 } .
 ```
 
-- `any` is the default that was just described.
+- `any` is the default that reads a cell as if it appeared in a program.
 - `string` reads every cell as a text.
 - `int` reads whole numbers. There are also `decimal`, `double`, `date` and others.
 - `skip` leaves a column out. The predicate then has one argument fewer.
@@ -43,8 +62,6 @@ In the last line of `people.csv`, the year of birth is `unknown`. This is not a 
 Note: the first one is on line 6
 ```
 
-Now all facts of `person` have a number as their third argument, and the rules can rely on it.
-
 ## Headers and missing values
 
 Many files begin with a line that names the columns, and have cells without a value:
@@ -53,7 +70,8 @@ Many files begin with a line that names the columns, and have cells without a va
 
 With the option `columns`, Nemo finds the columns by their names in the first line. They are read in the order in which the option lists them, and other columns are left out.
 
-The line for Bea has no phone number. The question mark in `string?` allows this. Nemo then reads the empty cell as a *null*, a value that stands for something unknown. The result shows it as `_:0`, and the function `isNull` finds it. Without the question mark, an empty cell in a column of numbers makes Nemo skip the line.
+The line for Bea has no phone number. The question mark in `string?` allows this. Nemo then reads the empty cell as a *null*, a value that stands for something unknown. The result shows it as `_:0`, and the function `isNull` tests for it. 
+Without the question mark, an empty cell in a column of numbers makes Nemo skip the line.
 
 The second import keeps only some of the lines. The variables after `researcher` name the columns, so that the condition after `where` can refer to them.
 
@@ -67,7 +85,9 @@ A JSON document contains objects with named parts and lists, which can be nested
 - `columns` lists the parts that are read from each object.
 - The project *Archive* has no lead. As in a CSV file, `string?` reads the missing value as a null.
 
-The members of a project are a list themselves. Nemo reads it as a *tuple*, which is one value with several parts. The chapter on [tuples and maps](/nemo-doc/guide/structures) shows how to work with them.
+The members of a project are a list themselves. 
+Nemo reads it as a *tuple*, 
+which are introduced in the chapter on [tuples and maps](/nemo-doc/guide/structures).
 
 ## Writing results
 
@@ -77,7 +97,7 @@ An export writes the facts of a predicate to a file:
 
 The options are similar to those of an import. Here, `columns` writes a first line with the names of the columns. Without any options, as in `@export person to csv .`, the file has the name of the predicate.
 
-In Nemo Web, an exported predicate has a button that downloads its file. The [command line](/nemo-doc/installation/cli) writes the files to a directory `results`. For the program above, the file `people.csv` contains:
+In Nemo Web, an exported predicate has a button that downloads its file. The [command-line tool](/nemo-doc/installation/cli) writes the files to a directory `results`. For the program above, the file `people.csv` contains:
 
 ```txt wrap
 id,name,born

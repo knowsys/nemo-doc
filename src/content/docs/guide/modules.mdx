@@ -1,51 +1,53 @@
 ---
 title: Parameters and modules
-description: Changing a program in one place, and using rules more than once.
+description: Configuring programs and reusing rules.
 ---
 import Example from '@components/Example.astro';
 
-A good program can be used again: with other data, for another question, or as a part of a larger program. Parameters and modules help with this.
+A program can be reused with different data, to answer a new question, or as part of a larger program. Parameters and modules make this easier.
 
 ## Parameters
 
-The following program finds the ancestors of one person, up to a certain number of generations. Both are *parameters*:
+The following program finds a person's ancestors up to a chosen number of generations. Two *parameters* control the search: `$person` selects whose ancestors to find, and `$generations` sets how many generations to include:
 
 <Example name="guide/parameters" />
 
-The name of a parameter starts with `$`. It stands for the same value everywhere in the program, so a change in the first two lines is enough to ask another question. The `: int` after the name says that the value has to be a whole number.
+A parameter name starts with `$` and represents the same value wherever it appears. The first two lines declare the parameters and set their default values. You can change these values in one place without editing the rules. The annotation `: int` requires `$generations` to be a whole number.
 
-On the command line, you can set a parameter without changing the program:
+If the program is saved as `ancestors.rls`, you can override the defaults on the command line:
 
 ```bash
 nmo ancestors.rls --param person=cho --param generations=1
 ```
 
+This finds Cho's parents, one generation back.
+
 ## Modules
 
-The two rules for ancestors have appeared several times in this guide. They would work in the same way for flights between airports or for links between web pages: they find everything that can be reached over any number of steps. A *module* contains such rules once, and lets us use them for different predicates.
+The rules for finding ancestors follow connections through any number of steps. The same pattern works for flights between airports or links between web pages. A *module* lets you write these rules once and reuse them with different input predicates.
 
 <Example name="guide/block" />
 
-The module `ancestry` is written between braces. It says what it needs and what it offers:
+The `@module ancestry` block defines a module with one input and one output:
 
-- `@input parent` is a predicate that the module does not have itself. Whoever uses the module provides it.
-- `@output ancestor` is the predicate that the module offers.
+- `@input parent` declares a predicate that the program using the module must supply.
+- `@output ancestor` makes the derived `ancestor` predicate available to that program.
 
-`@use` makes a copy of the module. In the first copy, `mother` takes the place of `parent`, and in the second one, `father` does. The word after `as` is the name of the copy, and `mothers::ancestor` is its result.
+Each `@use` creates a separate copy of the module. The first uses `mother` as its `parent` input; the second uses `father`. The name after `as` identifies the copy. You can refer to its output predicates using this name, as in `mothers::ancestor`.
 
-All other predicates of a module are its own. If your program has a predicate with the same name, the two have nothing to do with each other. So you can use a module without knowing how it works inside.
+The module's other predicates are private to each copy. They remain separate from predicates with the same names elsewhere in the program, so you can use the module without worrying about name conflicts.
 
 ## Modules in files
 
-A module can also be a file, which many programs can use. It is written like any other program, and names what it offers in an `@output`. `@use hops` reads the file `hops.rls` from the directory of the program:
+To share a module between programs, put it in a separate file. Write it like any other Nemo program, using `@input` for the predicates it needs and `@output` for those it makes available. Here, `@use hops` loads `hops.rls` from the directory containing the program:
 
 <Example name="guide/flights" files={["hops.rls"]} />
 
-The module has a parameter `$limit` with the value 3. The first `@use` sets it to 1, and the second one leaves it as it is.
+Both uses supply `flight` as the `edge` input. The module's `$limit` parameter defaults to 3. The `direct` copy sets it to 1, so `nonstop` finds destinations reachable from Berlin by a single flight. The `short` copy keeps the default, so `trip` includes destinations reachable in up to three flights.
 
-Modules in other directories have names such as `graph::closure`, which stands for the file `graph/closure.rls`. The reference on [modules](/nemo-doc/reference/modules) describes how files are found.
+For modules in subdirectories, use `::` between the parts of the path: `graph::closure` refers to `graph/closure.rls`. See the [module reference](/nemo-doc/reference/modules#finding-the-file) for more about locating module files.
 
 ## Try it yourself
 
-- Use the module `ancestry` a third time, for both parents together.
-- Add an output to `hops.rls` that gives the smallest number of steps between two places.
+- Combine `mother` and `father` into a single predicate, then use `ancestry` a third time to find ancestors through either parent.
+- Add an output to `hops.rls` that gives the fewest steps between two places within the chosen limit.
