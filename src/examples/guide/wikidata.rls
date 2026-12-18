@@ -1,0 +1,39 @@
+@prefix wd: <http://www.wikidata.org/entity/> .
+
+@parameter $first = wd:Q7259 .    % Ada Lovelace
+@parameter $second = wd:Q14045 .  % Moby
+
+% parent(child, parent): fathers (P22) and mothers (P25) in Wikidata
+@import parent from sparql {
+    endpoint: <https://query-next.wikidata.org/sparql>,
+    query: """
+        PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+        SELECT ?child ?parent WHERE { ?child (wdt:P22|wdt:P25) ?parent }
+    """
+} .
+
+% label(item, name): names from the label service of Wikidata
+@import label from sparql {
+    endpoint: <https://query-next.wikidata.org/sparql>,
+    query: """
+        PREFIX wikibase: <http://wikiba.se/ontology#>
+        SELECT ?item ?itemLabel WHERE {
+            SERVICE wikibase:label {
+                <http://www.bigdata.com/rdf#serviceParam>
+                    wikibase:language "mul,en" } }
+    """
+} .
+
+ancestor($first, ?parent) :- parent($first, ?parent) .
+ancestor($second, ?parent) :- parent($second, ?parent) .
+ancestor(?who, ?far) :- ancestor(?who, ?near), parent(?near, ?far) .
+
+shared(?ancestor) :-
+    ancestor($first, ?ancestor), ancestor($second, ?ancestor) .
+
+% Keep the shared ancestors that are not ancestors of another one:
+beyond(?parent) :- shared(?child), parent(?child, ?parent) .
+mostRecent(?ancestor, STR(?name)) :-
+    shared(?ancestor), not beyond(?ancestor), label(?ancestor, ?name) .
+
+@output mostRecent .

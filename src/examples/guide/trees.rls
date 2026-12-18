@@ -1,0 +1,43 @@
+@prefix wd: <http://www.wikidata.org/entity/> .
+@prefix wdt: <http://www.wikidata.org/prop/direct/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+@parameter $genus = wd:Q127849 .     % lime trees
+@parameter $minAge: int = 200 .      % in years
+
+% tree(location, species, age, height): the trees of Dresden
+@import tree from csv {
+    resource: "https://raw.githubusercontent.com/knowsys/nemo-examples/main/examples/lime-trees/dresden-trees-ages-heights.csv",
+    format: (any, string, int, int)
+} .
+
+% wikidata(subject, property, value): all triples of Wikidata
+@import wikidata from sparql {
+    endpoint: <https://query-next.wikidata.org/sparql>
+} .
+
+% All species and varieties of the genus. P171 is "parent taxon":
+species($genus) .
+species(?child) :-
+    species(?parent), wikidata(?child, wdt:P171, ?parent) .
+
+% Their scientific names:
+scientificName(?species, STR(?label)) :-
+    species(?species),
+    wikidata(?species, rdfs:label, ?label), LANG(?label) = "mul" .
+
+% The old trees of these species:
+oldTree(?location, ?name, ?age) :-
+    tree(?location, ?name, ?age, _), ?age >= $minAge,
+    scientificName(_, ?name) .
+
+% How many there are of each species, and how old the oldest one is:
+summary(?name, #count(?location), #max(?age)) :-
+    oldTree(?location, ?name, ?age) .
+
+@output summary, oldTree .
+@export oldTree to csv {
+    resource: "old-trees.csv",
+    columns: ("location", "species", "age"),
+    format: (iri, string, int)
+} .

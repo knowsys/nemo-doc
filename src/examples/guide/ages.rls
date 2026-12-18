@@ -1,0 +1,21 @@
+person(alice, "Alice Lee", 1992) .   person(bob, "Bob Lee", 1960) .
+person(cho, "Cho Tanaka", 1963) .    person(eiko, "Eiko Tanaka", 1938) .
+
+parent(alice, bob) .   parent(alice, cho) .   parent(cho, eiko) .
+
+% How old the parent was when the child was born:
+ageAtBirth(?parent, ?child, ?born - ?parentBorn) :-
+    parent(?child, ?parent),
+    person(?child, _, ?born), person(?parent, _, ?parentBorn) .
+
+% A condition can give a variable a computed value:
+over30(?parent, ?child, ?age) :-
+    parent(?child, ?parent),
+    person(?child, _, ?born), person(?parent, _, ?parentBorn),
+    ?age = ?born - ?parentBorn, ?age > 30 .
+
+% Functions work on texts, too:
+firstName(?who, STRBEFORE(?name, " ")) :- person(?who, ?name, _) .
+card(f"{?name}, born in {?year}") :- person(_, ?name, ?year) .
+
+@output ageAtBirth, over30, firstName, card .

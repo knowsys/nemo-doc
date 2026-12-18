@@ -1,0 +1,9 @@
+children(bob, 1) .
+children(cho, 1) .
+children(daniel, 1) .
+children(eiko, 2) .
+oldest(daniel) .
+years(bob, 1992, 1992, 0) .
+years(cho, 1992, 1992, 0) .
+years(daniel, 1963, 1963, 0) .
+years(eiko, 1963, 1972, 9) .

@@ -1,0 +1,76 @@
+---
+title: Names, texts and numbers
+description: The values that facts contain, and how rules compare them.
+---
+import Example from '@components/Example.astro';
+
+The facts of the first chapter contain only names. Real data also has texts, numbers, dates and more. The next program adds the full name and the year of birth to each person.
+
+<Example name="guide/people" />
+
+## Kinds of values
+
+The fact `person(alice, "Alice Lee", 1992)` has three values of different kinds:
+
+- `alice` is a **name**. It stands for one thing, in this case a person, and every fact with `alice` is about the same person.
+- `"Alice Lee"` is a **text**, written in quotes. In programming languages, a text is called a *string*, and so it is in the reference.
+- `1992` is a **number**.
+
+A name is not a text: `alice` and `"alice"` are two different values, and a rule that looks for one of them does not find the other. As a guideline, use names for the things that your data is about, and texts for words that are shown to people. Two people can have the same full name, but `alice` is only one of them.
+
+There are more kinds of values, such as decimal numbers (`2.5`), truth values (`true`) and dates. [Datatypes](/nemo-doc/reference/datatypes) describes all of them.
+
+## Conditions on values
+
+**A fixed value** in a condition only fits the facts that contain it. The first rule asks for the children of Eiko, and nobody else's:
+
+```nemo
+childOfEiko(?child) :- parent(?child, eiko) .
+```
+
+**The sign `_`** fits every value. It is useful for arguments that a rule does not need. In the second rule, it stands in the place of the full name:
+
+```nemo
+bornBefore1950(?who) :- person(?who, _, ?year), ?year < 1950 .
+```
+
+**A comparison** can stand beside the other conditions. Besides `<`, there are `<=`, `>` and `>=`, and `=` and `!=` for equal and different values. Texts can be compared as well, in alphabetical order, where capital letters come before small ones.
+
+The third rule shows why `!=` is needed:
+
+```nemo
+sibling(?a, ?b) :-
+    parent(?a, ?parent), parent(?b, ?parent), ?a != ?b .
+```
+
+Two variables with different names can still stand for the same value. Without the last condition, everybody with a known parent would be their own sibling.
+
+## Choosing the results
+
+The program ends with a statement that starts with `@`. Such statements are called *directives*. They tell Nemo something about the program:
+
+```nemo
+@output childOfEiko, bornBefore1950, sibling .
+```
+
+Without an `@output`, Nemo shows all predicates of the program, including those that were only a step on the way. With it, Nemo shows only the predicates that are named, and it computes only what is needed for them.
+
+## The same value and the same number
+
+Nemo tells exact numbers, such as `1` and `0.5`, and floating-point numbers, such as `1.0d`, apart. So `1` and `1.0d` are two different values, although they stand for the same number. Therefore, Nemo has two comparisons for equality:
+
+<Example name="guide/equalities" />
+
+- `=` asks whether two values are the same value, of the same kind.
+- `==` asks whether two values stand for the same number.
+
+If a variable occurs twice in a rule, its values are compared as with `=`. In most programs, all numbers in one place are of the same kind, and the difference does not show. It matters if data comes from several sources. The text `"1"` is not a number, so it is different from both.
+
+:::note
+With exact numbers, `0.1 + 0.2` is `0.3`. Floating-point numbers, which most programming languages use, have a `d` at the end, as in `0.1d`. They are only close to the number that is written.
+:::
+
+## Try it yourself
+
+- Write a rule for `olderSibling(?older, ?younger)`.
+- Write a rule for the aunts and uncles of a person, who are the siblings of a parent. Your rule should find that Finley is an aunt or uncle of Alice.

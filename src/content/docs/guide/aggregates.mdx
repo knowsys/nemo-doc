@@ -1,0 +1,67 @@
+---
+title: Aggregates
+description: Counting, adding up, and finding the smallest and the largest value.
+---
+import Example from '@components/Example.astro';
+
+How many children does each person have? Who is the oldest? To answer such questions, a program has to look at many facts at once. This is what *aggregates* do. Their names start with `#`.
+
+<Example name="guide/counting" />
+
+## Counting in groups
+
+```nemo
+children(?parent, #count(?child)) :- parent(?child, ?parent) .
+```
+
+A rule with an aggregate first finds all matches of its conditions, like any other rule. Here, these are the five pairs of a child and a parent. It then puts the matches into groups, with one group for each value of the other variables in the head. In this rule, the other variable is `?parent`:
+
+| `?parent` | `?child` | `#count(?child)` |
+|---|---|---|
+| bob | alice | 1 |
+| cho | alice | 1 |
+| daniel | cho | 1 |
+| eiko | cho, finley | 2 |
+
+Every group gives one fact. If the head has no other variable, there is only one group. So `earliest(#min(?year))` is one fact with the smallest year of all.
+
+The results of aggregates are facts like all others. The rule for `oldest` uses `earliest` to find the person who was born in that year.
+
+A head can contain several aggregates, and can compute with them, as the last rule does.
+
+## Values that occur twice
+
+A shop sells fruit and vegetables. What do all its items cost together?
+
+<Example name="guide/sums" />
+
+The first rule gives 7 for fruit, although the three prices 2, 2 and 5 add up to 9. The reason is that an aggregate takes every *different* value once. Apples and dates both cost 2, and so the rule adds 2 only once.
+
+For `#count`, `#min` and `#max`, this is what one expects. For sums, it is usually not. The keyword `per` states what the values belong to:
+
+```nemo
+total(?kind, #sum(?price per ?item)) :- price(?item, ?kind, ?price) .
+```
+
+Now the price is added once for every different item. The same holds for the average, `#avg`.
+
+:::caution
+Whenever you write `#sum` or `#avg`, ask yourself what each value belongs to, and write it after `per`.
+:::
+
+## Groups that are empty
+
+In the first result, Alice does not appear. There is no match with Alice as a parent, so there is no group for her, and no fact. If you need the number 0, add a rule that uses [negation](/nemo-doc/guide/negation):
+
+<Example name="guide/zeros" />
+
+## Aggregates and recursion
+
+As with negation, Nemo has to know all facts of a group before it can count them. A rule cannot count facts that depend on its own result. Nemo refuses such a program with the same message, `the program is not stratified`.
+
+There are two more aggregates, `#tuple` and `#map`. They collect a group into one value, and we will meet them in the chapter on [tuples and maps](/nemo-doc/guide/structures). The reference has [all details](/nemo-doc/reference/aggregates).
+
+## Try it yourself
+
+- Count the descendants of each person. You need the rules for `ancestor` from the first chapter.
+- Find the most expensive item of each kind. Compute the highest price first, and then find the item that has it.

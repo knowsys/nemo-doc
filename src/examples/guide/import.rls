@@ -1,0 +1,14 @@
+@import parent from csv { resource: "parents.csv" } .
+@import person from csv {
+    resource: "people.csv",
+    format: (any, string, int)
+} .
+
+ancestor(?who, ?parent) :- parent(?who, ?parent) .
+ancestor(?who, ?far) :- ancestor(?who, ?near), parent(?near, ?far) .
+
+% The names and years of birth of Alice's ancestors:
+ancestorOfAlice(?name, ?year) :-
+    ancestor(alice, ?ancestor), person(?ancestor, ?name, ?year) .
+
+@output ancestorOfAlice .

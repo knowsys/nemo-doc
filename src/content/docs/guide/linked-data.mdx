@@ -1,0 +1,70 @@
+---
+title: "Linked data: RDF and SPARQL"
+description: Reading RDF files and asking knowledge graphs such as Wikidata.
+---
+import Example from '@components/Example.astro';
+
+A name such as `alice` has a meaning only within one program. Data that is shared on the web needs names that mean the same thing everywhere. The standard [RDF](https://www.w3.org/TR/rdf11-primer/) uses web addresses for this purpose, which are called *IRIs*. Large public data collections such as [Wikidata](https://www.wikidata.org) are built in this way, and Nemo can read them.
+
+## Names for the whole web
+
+An IRI is written between `<` and `>`. Since IRIs are long, a *prefix* can stand for their beginning:
+
+```nemo
+@prefix fam: <https://example.org/family/> .
+
+parent(fam:alice, fam:bob) .
+```
+
+`fam:alice` is another way to write `<https://example.org/family/alice>`. Both are the same value.
+
+## Reading an RDF file
+
+RDF data consists of *triples*: a thing, a property, and a value. An example is "Alice, parent, Bob". An import reads each triple as a fact with three arguments:
+
+<Example name="guide/rdf" files={["family.ttl"]} />
+
+The property says what a triple is about. It is practical to begin with rules that sort the triples into predicates such as `parent` and `fullName`. The other rules are then as easy to read as before.
+
+RDF data says itself what kind each value is, so the import needs no formats. In the file, `"Alice Lee"` is a text and `1992` a number.
+
+The file does not give a name to Eiko's mother. It writes `_:mother`, which is a *blank node*: it stands for something that has no IRI. Nemo reads it as a null. The same blank node in several triples becomes the same null, so the rule for `unnamedParent` can still find out when she was born.
+
+## Asking Wikidata
+
+Many data collections on the web can be queried in the language [SPARQL](https://www.w3.org/TR/sparql11-query/). An import can contain such a query. The following program asks Wikidata for the ancestors of the mathematician Ada Lovelace and the musician Moby, and finds those that they have in common.
+
+<Example name="guide/wikidata" />
+
+The rules are those of the first chapter. Only the facts now come from Wikidata:
+
+- Wikidata identifies things by numbers such as [Q7259](https://www.wikidata.org/wiki/Q7259) for Ada Lovelace. The properties P22 and P25 are *father* and *mother*.
+- Each variable that the query selects gives one argument of the predicate.
+- The names are texts with a *language tag*, such as `"Ada Lovelace"@en`, which says what language they are in. The function `STR` gives the text without the tag.
+- The two `@parameter` statements give names to the two people. To ask about others, change the numbers there.
+- The queries go to query-next.wikidata.org, the next version of Wikidata's query service.
+
+The program takes about half a minute. Wikidata changes all the time, so your result may differ from the one shown here.
+
+### What Nemo asks for
+
+Wikidata knows the parents of more than a million people. Nemo does not fetch all of them. It sees that the rules need only the parents of certain people, and it sends these people along with the query. First, it asks for the parents of Ada Lovelace and Moby, then for the parents of those parents, and so on. The names are fetched only for the people in the result.
+
+So you can write an import as if you had all of the data. But make sure that the rules restrict it. If an imported predicate was an output of the program, Nemo would have to fetch everything.
+
+### Saying what to ask for
+
+You can also state yourself which values a query is about:
+
+<Example name="guide/influence" />
+
+The condition `where reached(?person)` limits the first import to the people in the predicate `reached`. The rules add further people to `reached`, and so Nemo sends another query, until nobody new is found. In this way, the program follows the chain of influences that begins with Jane Austen.
+
+:::note
+A public service answers only a limited number of queries. If you send too many, it asks to wait, and Nemo then pauses before it goes on. While you develop a program, work with a small part of the data.
+:::
+
+## Try it yourself
+
+- Look for a person in Wikidata whose ancestors are known, and use their number in the program.
+- Add the year of birth of each common ancestor. The property for the date of birth is P569, and the function `YEAR` gives the year of a date.

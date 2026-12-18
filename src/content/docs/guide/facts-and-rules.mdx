@@ -1,0 +1,99 @@
+---
+title: Facts and rules
+description: A first Nemo program, and what it means.
+---
+import Example from '@components/Example.astro';
+
+Which ancestors do Alice and Finley have in common? Suppose that we know the parents of some people. Then the answer takes a few steps: we collect the parents, the parents of the parents, and so on, for both of them, and compare the two lists. In Nemo, we do not describe these steps. We state what we know, and what an ancestor is, and Nemo finds the answer.
+
+<Example name="guide/family" />
+
+The second tab shows the result. You can also run the program in your browser: the link below it opens [Nemo Web](/nemo-doc/installation/browser), where a button starts it. Nothing has to be installed. All programs in this guide have such a link.
+
+## Facts
+
+The program begins with *facts*:
+
+```nemo
+father(alice, bob) .
+```
+
+A fact states that something is true, here that the father of Alice is Bob. `father` is a *predicate*, and `alice` and `bob` are its *arguments*. What the arguments stand for is up to us: we decided that the first one is the child and the second one the father, and we use them in the same way everywhere. Every fact ends with a full stop.
+
+A predicate is like a table, and each fact is one of its rows:
+
+| father | |
+|---|---|
+| alice | bob |
+| cho | daniel |
+
+The text after a `%` is a comment. Nemo ignores it.
+
+## Rules
+
+A *rule* derives new facts from given ones:
+
+```nemo
+parent(?child, ?father) :- father(?child, ?father) .
+```
+
+Read the sign `:-` as *if*: the fact on the left is true if the condition on the right is true. The names with a question mark are *variables*. They stand for any value, but within one rule, a variable always stands for the same value. So the rule says:
+
+> `?child` has the parent `?father`, if `?child` has the father `?father`.
+
+The left side is called the *head* of the rule, and the right side is its *body*. The names of variables are free to choose, and they matter only within their rule.
+
+A second rule says the same for mothers. A predicate can have any number of rules and facts. It then has all facts that are stated and all that any of its rules derives.
+
+## Several conditions
+
+The last rule of the program has two conditions. The comma between them means *and*:
+
+```nemo
+shared(?ancestor) :-
+    ancestor(alice, ?ancestor), ancestor(finley, ?ancestor) .
+```
+
+Since `?ancestor` stands for the same value in both conditions, the rule finds the people who are ancestors of Alice and also of Finley. A name such as `alice`, without a question mark, stands only for itself.
+
+## Rules that use their own results
+
+Ancestors can be any number of generations away. Two rules cover all of them:
+
+```nemo
+ancestor(?who, ?parent) :- parent(?who, ?parent) .
+ancestor(?who, ?far) :- ancestor(?who, ?near), parent(?near, ?far) .
+```
+
+The first rule says that parents are ancestors. The second one says that a parent of an ancestor is an ancestor too. It uses the predicate `ancestor` to derive more facts about `ancestor`. Such a rule is called *recursive*, and this is where the strength of a language like Nemo lies.
+
+Nemo applies the rules until nothing new follows. For Alice, this happens as follows:
+
+| Step | New ancestors of Alice | Because of |
+|---|---|---|
+| 1 | Bob, Cho | the first rule |
+| 2 | Daniel, Eiko | the second rule, since they are the parents of Cho |
+| 3 | none | the parents of Daniel and Eiko are not known |
+
+## What a program means
+
+The result of a program consists of all facts that are stated and all that follow from them by the rules. This has a few pleasant consequences:
+
+- **The order does not matter.** You can write facts and rules in any order, and the conditions of a rule too.
+- **Every fact is there only once**, no matter how many ways there are to derive it.
+- **Rules can be understood one by one.** Each rule is a true statement about the predicates in it, whatever other rules there are.
+- **Programs like this one always come to an end**, also if the data contains a cycle. The rules only combine names that occur in the facts, and there are only so many combinations.
+
+:::note[Datalog]
+Languages in which programs consist of such facts and rules are known as [Datalog](https://en.wikipedia.org/wiki/Datalog). Nemo extends Datalog with many features that make it useful for real data, and the following chapters introduce them one after the other. For the theory behind it, and for the many uses of Datalog, see the lecture notes [Modern Datalog: Concepts, Methods, Applications](https://iccl.inf.tu-dresden.de/web/Inproceedings3435).
+:::
+
+## Asking why
+
+Nemo can explain its results. In Nemo Web, every fact in a result has a button that shows how it was derived. The explanation of `shared(eiko)` is a tree that leads from this fact down to the three facts about mothers that it depends on. See [Nemo in the browser](/nemo-doc/installation/browser#explaining-results).
+
+## Try it yourself
+
+- Add facts about the parents of Eiko, and see how the result changes.
+- Write a rule for `grandparent`. It needs two conditions.
+- Write a rule for `descendant`, the opposite of `ancestor`.

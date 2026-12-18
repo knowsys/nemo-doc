@@ -1,0 +1,16 @@
+% Some family data:
+father(alice, bob) .    mother(alice, cho) .
+father(cho, daniel) .   mother(cho, eiko) .
+mother(finley, eiko) .
+
+% Fathers and mothers are parents:
+parent(?child, ?father) :- father(?child, ?father) .
+parent(?child, ?mother) :- mother(?child, ?mother) .
+
+% Parents are ancestors, and so are the parents of ancestors:
+ancestor(?who, ?parent) :- parent(?who, ?parent) .
+ancestor(?who, ?far) :- ancestor(?who, ?near), parent(?near, ?far) .
+
+% The ancestors that Alice and Finley share:
+shared(?ancestor) :-
+    ancestor(alice, ?ancestor), ancestor(finley, ?ancestor) .

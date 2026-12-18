@@ -1,0 +1,12 @@
+person(alice) .   person(bob) .   person(cho) .
+mother(alice, cho) .
+
+% Everyone has a mother:
+mother(?who, !mother) :- person(?who) .
+
+% A null can be used like any other value:
+grandmother(?who, ?grandmother) :-
+    mother(?who, ?mother), mother(?mother, ?grandmother) .
+unknownMother(?who) :- mother(?who, ?mother), isNull(?mother) .
+
+@output mother, grandmother, unknownMother .

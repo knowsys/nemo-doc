@@ -1,0 +1,4 @@
+favourite(alice, "chess") .
+favourite(bob, 7) .
+
+length(?who, STRLEN(?thing)) :- favourite(?who, ?thing) .

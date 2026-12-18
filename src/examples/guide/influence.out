@@ -1,0 +1,5 @@
+influencedBy("Jane Austen", "Samuel Johnson") .
+influencedBy("Jane Austen", "Ann Radcliffe") .
+influencedBy("Jane Austen", "Frances Burney") .
+influencedBy("Jane Austen", "Samuel Richardson") .
+influencedBy("Jane Austen", "Henry Fielding") .

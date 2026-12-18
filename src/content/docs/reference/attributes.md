@@ -1,55 +1,34 @@
 ---
-title: Comments and Attributes
+title: Comments and attributes
+description: Parts of a program that do not change its results.
 ---
 
-In general, comments in Nemo start with `%` and extend to the end of the line.
-Comments do not influence the result of a program in any way.
-Attributes do not change the result of a program either, but their main purpose
-is to provide additional hints to Nemo rather than documentation to the user.
+## Comments
 
-### Statement and File Comments
-
-Nemo supports special comments that refer to a specific statement (rule, fact, import, etc.) or to the program as a whole.
-Lines in these comments still start `%%%` (statement comments) or `%!` (file comments), respectively. 
-Using special comments (rather than just plain `%` lines) has the advantage that Nemo can understand what the comment refers
-to, and adjust its behavior accordingly in some cases. For example, a function that re-orders rules in a file would also take
-the statement comments for each rule with it, which would not work for free-floating `%` comments. Syntax highlighting and
-editor features might also be adjusted to use these special comments.
-
-A file comment should be at the very top of the program, and typically uses a title-like first line, like this:
+A comment starts with `%` and goes to the end of the line. A comment between `/*` and `*/` can span several lines.
 
 ```nemo
-%! Hello World in Nemo
-%!
-%! This program returns a single string message.
-message("Hello world") .
-@export message :- csv{ resource="", format=(string)} . 
+% The ancestors of each person:
+ancestor(?x, ?y) :- parent(?x, ?y) .    % parents are ancestors
+
+/* The second rule follows
+   the parents step by step. */
+ancestor(?x, ?z) :- ancestor(?x, ?y), parent(?y, ?z) .
 ```
 
-A statement comment must be immediately before a statement, like this:
+Comments have no effect on the results. Editors show the comment lines directly above a [declaration](/nemo-doc/reference/types#declare) as the description of the predicate, for example when the mouse is over its name. For a predicate without a declaration, they show the comments above its facts, rules and imports. A blank line between a comment and a statement separates the two.
+
+## Attributes
+
+An attribute gives additional information about a rule. It is written before the rule:
 
 ```nemo
-%%% A simple fact.
-%%% This fact holds the string message we want to return.
-message("Hello world") .
+#[name("grandparents are ancestors")]
+ancestor(?x, ?z) :- parent(?x, ?y), parent(?y, ?z) .
 ```
 
-### Attributes
+| Attribute | Meaning |
+|---|---|
+| `name("…")` | A name for the rule, which is used in explanations of results, such as the explanation view of the [web application](/nemo-doc/installation/browser#explaining-results) |
 
-Attributes are annotations applied to rules and other statements. They provide additional context or configuration for aspects that are
-unrelated to the semantics of the Nemo program (e.g., for documentation or compiler hints). Attributes are written like this:
-
-```nemo
-#[attribute_name(parameter_1, parameter_2, ...)]
-parent(?p, ?c) :- child(?c, ?p) .
-```
-
-#### Supported Attributes
-
-Currently, there are only two attributes in Nemo, introduced to improve output messages that refer to rules.
-
-| Attribute    | Parameters      | Explanation |
-| ------------ | --------------- | ------------
-| `name`       | `name(str)`     | Specifies the name of the rule as a constant string. |
-| `display`    | `display(str)`  | Specifies how instantiations of the rule will be displayed. The parameter may use any safe variable from the rule body. |
-
+Other attributes have no effect. Facts and directives cannot have attributes.

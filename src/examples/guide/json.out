@@ -1,0 +1,7 @@
+project("Indexing", "Ada", ("Ada", "Bea")) .
+project("Helpdesk", "Carl", ("Carl", "Dan", "Eve")) .
+project("Archive", _:0, ()) .
+teamSize("Indexing", 2) .
+teamSize("Helpdesk", 3) .
+teamSize("Archive", 0) .
+withoutLead("Archive") .

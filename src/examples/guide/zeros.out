@@ -1,0 +1,8 @@
+children(bob, 1) .
+children(cho, 1) .
+children(alice, 0) .
+parent(alice, bob) .
+parent(alice, cho) .
+person(alice) .
+person(bob) .
+person(cho) .

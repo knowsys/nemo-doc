@@ -1,0 +1,14 @@
+leg(dresden, leipzig) .   leg(leipzig, erfurt) .
+leg(erfurt, frankfurt) .  leg(berlin, leipzig) .
+
+% trip(from, to, stops)
+trip(?from, ?to, (?from, ?to)) :- leg(?from, ?to) .
+trip(?from, ?next, APPEND(?stops, ?next)) :-
+    trip(?from, ?to, ?stops), leg(?to, ?next) .
+
+toFrankfurt(?from, ?stops) :- trip(?from, frankfurt, ?stops) .
+secondStop(?from, ?stops[1]) :- toFrankfurt(?from, ?stops) .
+between(?from, SUBTUPLE(?stops, 1, LENGTH(?stops) - 2)) :-
+    toFrankfurt(?from, ?stops) .
+
+@output toFrankfurt, secondStop, between .

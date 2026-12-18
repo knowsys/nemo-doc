@@ -1,0 +1,15 @@
+% book(shelf mark, description)
+book(a1, {title: "Emma", author: "Jane Austen", year: 1815}) .
+book(a2, {title: "Persuasion", author: "Jane Austen", year: 1817}) .
+book(b7, {title: "Dracula", author: "Bram Stoker", year: 1897,
+    pages: 418}) .
+
+% Matches the maps with exactly these keys:
+austen(?title, ?year) :-
+    book(_, {title: ?title, author: "Jane Austen", year: ?year}) .
+
+% Reads one key, whatever other keys there are:
+title(?mark, ?book[title]) :- book(?mark, ?book) .
+withPages(?mark) :- book(?mark, ?book), HASKEY(?book, pages) .
+
+@output austen, title, withPages .

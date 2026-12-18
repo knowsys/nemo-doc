@@ -1,0 +1,18 @@
+@prefix fam: <https://example.org/family/> .
+
+@import triple from turtle { resource: "family.ttl" } .
+
+% Sort the triples into predicates of their own:
+parent(?child, ?parent) :- triple(?child, fam:parent, ?parent) .
+fullName(?who, ?name) :- triple(?who, fam:fullName, ?name) .
+
+grandparent(?name, ?grandparentName) :-
+    parent(?who, ?parent), parent(?parent, ?grandparent),
+    fullName(?who, ?name), fullName(?grandparent, ?grandparentName) .
+
+% The file does not name Eiko's mother. She is a null:
+unnamedParent(?name, ?year) :-
+    parent(?child, ?parent), isNull(?parent),
+    fullName(?child, ?name), triple(?parent, fam:born, ?year) .
+
+@output grandparent, unnamedParent .

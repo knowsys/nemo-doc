@@ -1,0 +1,30 @@
+---
+title: Introducing Nemo
+description: What Nemo is, and what it is good for.
+---
+import Example from '@components/Example.astro';
+
+Nemo is a rule engine. You describe what you know as *facts*, and how new knowledge follows from it as *rules*, and Nemo computes everything that follows. Its language is based on [Datalog](https://en.wikipedia.org/wiki/Datalog), a logical language that is easy to learn and powerful enough for demanding analyses.
+
+This program finds the ancestors that Alice and Finley have in common:
+
+<Example name="guide/family" />
+
+The [guide](/nemo-doc/guide/facts-and-rules) explains this program line by line, and then introduces the rest of the language step by step.
+
+## What Nemo is good for
+
+- **Following connections** through networks of any kind, such as family trees, dependencies of software, or the structure of an organization. Rules that use their own results find connections of any length.
+- **Combining data** from CSV, JSON, Parquet and RDF files with online sources such as [Wikidata](https://www.wikidata.org), in a single program.
+- **Reasoning** with ontologies and other formal knowledge, with rules that state a calculus directly.
+- **Analysing programs** and other structured data, where Datalog has a long tradition.
+
+## What sets it apart
+
+- **Programs say what, not how.** The order of rules and conditions does not matter. Nemo decides how to compute the result.
+- **It handles large data.** Nemo is written in Rust, works in memory, and can process many millions of facts on a laptop.
+- **It runs everywhere**: in the [browser](/nemo-doc/installation/browser) without any installation, on the [command line](/nemo-doc/installation/cli), and as a library in [Python](/nemo-doc/installation/python), [JavaScript](/nemo-doc/installation/wasm) and [Rust](/nemo-doc/installation/rust).
+- **It explains its results.** For every fact, Nemo can show how it was derived.
+- **It knows the data of the web.** Names are IRIs, and values have the datatypes of RDF and XML Schema, so data can be exchanged with RDF and SPARQL tools without loss.
+
+These pages describe Nemo 0.12.0. Nemo is free software, developed by the [Knowledge-Based Systems group](https://kbs.inf.tu-dresden.de/) at TU Dresden. The source code is on [GitHub](https://github.com/knowsys/nemo), where you can also [report problems](https://github.com/knowsys/nemo/issues) and [ask questions](https://github.com/knowsys/nemo/discussions).

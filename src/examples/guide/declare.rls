@@ -1,0 +1,10 @@
+@declare person(name: string, born: int, town: string) .
+
+person(name: "Alice Lee", born: 1992, town: "Dresden") .
+person(town: "Leipzig", name: "Bob Lee", born: 1960) .
+person("Cho Tanaka", 1963, "Leipzig") .
+
+bornBefore1970(?name) :-
+    person(name: ?name, born: ?year), ?year < 1970 .
+
+@output bornBefore1970 .

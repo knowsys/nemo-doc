@@ -1,0 +1,17 @@
+% Columns found by their names, and an empty cell read as a null:
+@import staff from csv {
+    resource: "staff.csv",
+    columns: ("name", "team", "phone"),
+    format: (string, string, string?)
+} .
+
+withoutPhone(?name) :- staff(?name, _, ?phone), isNull(?phone) .
+
+% Only the rows that fulfil a condition:
+@import researcher(?name, ?team) from csv {
+    resource: "staff.csv",
+    columns: ("name", "team"),
+    format: (string, string)
+} where ?team = "research" .
+
+@output staff, withoutPhone, researcher .

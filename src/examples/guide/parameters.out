@@ -1,0 +1,4 @@
+ancestor(bob, 1) .
+ancestor(cho, 1) .
+ancestor(daniel, 2) .
+ancestor(eiko, 2) .

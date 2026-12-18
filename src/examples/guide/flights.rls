@@ -1,0 +1,10 @@
+flight(berlin, dresden) .   flight(dresden, prague) .
+flight(prague, vienna) .    flight(vienna, budapest) .
+
+@use hops { edge: flight, $limit: 1 } as direct .
+@use hops { edge: flight } as short .
+
+nonstop(?to) :- direct::within(berlin, ?to) .
+trip(?to) :- short::within(berlin, ?to) .
+
+@output nonstop, trip .

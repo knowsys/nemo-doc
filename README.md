@@ -25,3 +25,28 @@ can use the following commands. All commands are run from the root of the projec
 | `npm run preview`         | Preview your build locally, before deploying     |
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
+
+## Example programs
+
+The programs in the guide are files in `src/examples`, so that they can be run as they are shown:
+
+| File | Content |
+| :--- | :--- |
+| `guide/json.rls` | The program |
+| `guide/projects.json` | A file that the program reads |
+| `guide/json.out` | The result, as `nmo` prints it |
+
+A page shows a program, its files and its result with the component `Example`, which also adds a link that opens the program in Nemo Web:
+
+```mdx
+import Example from '@components/Example.astro';
+
+<Example name="guide/json" files={["projects.json"]} />
+```
+
+After changing a program, write its result again:
+
+```bash
+cd src/examples/guide
+nmo --export none --print --quiet json.rls > json.out
+```

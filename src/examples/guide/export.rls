@@ -1,0 +1,8 @@
+person(alice, "Alice Lee", 1992) .
+person(bob, "Bob Lee", 1960) .
+
+@export person to csv {
+    resource: "people.csv",
+    columns: ("id", "name", "born"),
+    format: (any, string, int)
+} .

@@ -1,0 +1,12 @@
+ageAtBirth(bob, alice, 32) .
+ageAtBirth(cho, alice, 29) .
+ageAtBirth(eiko, cho, 25) .
+over30(bob, alice, 32) .
+firstName(alice, "Alice") .
+firstName(bob, "Bob") .
+firstName(cho, "Cho") .
+firstName(eiko, "Eiko") .
+card("Alice Lee, born in 1992") .
+card("Bob Lee, born in 1960") .
+card("Cho Tanaka, born in 1963") .
+card("Eiko Tanaka, born in 1938") .

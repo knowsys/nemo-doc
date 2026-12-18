@@ -1,0 +1,12 @@
+toFrankfurt(dresden, (dresden, leipzig, erfurt, frankfurt)) .
+toFrankfurt(leipzig, (leipzig, erfurt, frankfurt)) .
+toFrankfurt(erfurt, (erfurt, frankfurt)) .
+toFrankfurt(berlin, (berlin, leipzig, erfurt, frankfurt)) .
+secondStop(dresden, leipzig) .
+secondStop(leipzig, erfurt) .
+secondStop(erfurt, frankfurt) .
+secondStop(berlin, leipzig) .
+between(dresden, (leipzig, erfurt)) .
+between(leipzig, (erfurt,)) .
+between(erfurt, ()) .
+between(berlin, (leipzig, erfurt)) .

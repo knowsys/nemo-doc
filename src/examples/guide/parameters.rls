@@ -1,0 +1,14 @@
+@parameter $person = alice .
+@parameter $generations: int = 2 .
+
+parent(alice, bob) .    parent(alice, cho) .
+parent(cho, daniel) .   parent(cho, eiko) .
+parent(eiko, hana) .
+
+% ancestor(ancestor, number of generations back)
+ancestor(?parent, 1) :- parent($person, ?parent) .
+ancestor(?far, ?count + 1) :-
+    ancestor(?near, ?count), ?count < $generations,
+    parent(?near, ?far) .
+
+@output ancestor .

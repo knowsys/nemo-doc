@@ -1,0 +1,21 @@
+person(alice, 1992) .   person(bob, 1960) .    person(cho, 1963) .
+person(daniel, 1934) .  person(eiko, 1938) .   person(finley, 1972) .
+
+parent(alice, bob) .    parent(alice, cho) .
+parent(cho, daniel) .   parent(cho, eiko) .
+parent(finley, eiko) .
+
+% One group for each parent:
+children(?parent, #count(?child)) :- parent(?child, ?parent) .
+
+% A single group:
+earliest(#min(?year)) :- person(_, ?year) .
+
+% Other rules use the result like any other fact:
+oldest(?who) :- earliest(?year), person(?who, ?year) .
+
+% Several aggregates in one rule, with a computation around them:
+years(?parent, #min(?year), #max(?year), #max(?year) - #min(?year)) :-
+    parent(?child, ?parent), person(?child, ?year) .
+
+@output children, oldest, years .

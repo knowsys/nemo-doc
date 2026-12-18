@@ -1,0 +1,6 @@
+austen("Emma", 1815) .
+austen("Persuasion", 1817) .
+title(a1, "Emma") .
+title(a2, "Persuasion") .
+title(b7, "Dracula") .
+withPages(b7) .

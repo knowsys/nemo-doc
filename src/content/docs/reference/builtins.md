@@ -1,144 +1,233 @@
 ---
-title: Builtin Functions
+title: Built-in functions
+description: The functions and operators that Nemo programs can compute with.
 ---
 
-
-### General-purpose functions
-
-The following functions can be meaningfully used on data of arbitrary types:
-- `DATATYPE` returns the datatype of the value. For IRIs (and constant), the type is reported as `http://www.w3.org/2001/XMLSchema#anyURI`. For language-tagged strings, the type is `http://www.w3.org/1999/02/22-rdf-syntax-ns#langString`. As of Nemo v0.5.0, named nulls (blank nodes) have no defined type and `DATATYPE` does not return a valid result for such value. 
-- `STR` returns the value as a string. For IRIs, this is the IRI string itself. For all other datatypes, this is the canonical form of the lexical value (without any datatype).
-- `fullStr` returns the value as a string that is formatted as in RDF. Such stings would also be correct ways of writing the value in a Nemo rules file (though there might be shorter ways due to Nemo's abbreviations).
-
-Further, it is possible to compare any values using `=` or `!=`.
-
-### Functions for strings
-
-Nemo supports the following functions on plain strings and language tagged string. The behavior of the functions closely follows the [SPARQL recommendations](https://www.w3.org/TR/sparql11-query/#func-strings).
-- `STRLEN`: computes the (integer) length of a string
-- `UCASE` and `LCASE`: convert a string to upper case and lower case, respectively
-- `CONCAT`: creates a new string by concatenating the input strings
-- `SUBSTR`: this function requires the following parameters: a string and an integer index. The function returns the substring
-that starts at the given index and extends to the end of the string. Optionally, the length of the substring can be supplied via a third parameter.
-- `STRAFTER`: takes two string parameters A and B, and returns the substring of A that follows the first occurrence of B in A. For example, `STRAFTER("3.14",".")` is `"14"`.
-- `STRBEFORE`: takes two string parameters A and B, and returns the substring of A that ends before the first occurrence of B in A. For example, `STRBEFORE("3.14",".")` is `"3"`.
-- `STRREV`: returns the input string with its characters in reverse order.
-- `COMPARE`: compares two strings alphabetically. The result is `-1` if the first string is alphabetically before the second, `1` if it is after, and `0` if they are equal.
-- `STRSTARTS`: checks if the string given as the first parameter starts with the string given as second parameter
-- `STRENDS`: checks if the string given as the first parameter ends with the string given as the second parameter
-- `CONTAINS`: checks if the string given as the first parameter contains the string given as the second parameter
-- `REGEX`: checks if the string given as the first parameter matches the regular expression given as second the parameter
-- `URIENCODE`: transforms the given string according to the rules of [RFC 3986, Section 2.1](https://www.rfc-editor.org/rfc/rfc3986#section-2.1), making it suitable for use as part of the query string of a URI by percent-encoding all characters except `-`, `_`, `.`, and `~`.
-- `URIDECODE`: decodes a string transformed by `URIENCODE` back to the original, unencoded version.
-- `LEVENSHTEIN`: takes two string parameters A and B, and returns their [Levenshtein](https://en.wikipedia.org/wiki/Levenshtein_distance) distance
-
-### Format Strings
-
-Format strings are denoted with a leading `f` before the double quoted string. They allow for arbitrary expressions to be embedded into the string using curly braces `{}`. Format strings are equivalent to using the `CONCAT` builtin function in combination with `STR` for converting the result of the expressions into strings. 
+Built-in functions compute new values from given ones. A function call can stand wherever a value can stand: in the head of a rule, in a condition, inside another call, and in a fact.
 
 ```nemo
-out(f"result: {?x + ?y}") :- in(?x, ?y) .
+length(?name, STRLEN(?name)) :- person(?name) .
+short(?name) :- person(?name), STRLEN(?name) < 4 .
+initial(UCASE(SUBSTR("alice", 1, 1))) .
 ```
 
-### Functions for language tagged strings
+The names of functions are written in capital letters, as in `STRLEN`. Functions that SPARQL spells in another way, such as `isIri`, can be written in either form: `isIri` or `ISIRI`. No other spelling calls a function, so `strlen` is an ordinary name. The name of a function cannot be used for a predicate or for the label of a tuple, unless it is written as an IRI, as in `<SUM>`.
 
-A language tagged string is a value like `"Hello world"@en`. The function `LANG` can be used to extract the language tag (`en` in the example), whereas `STR` can be used to obtain the lexical value (`"Hello world"`).  
-All [string functions](#functions-for-strings) can be used on language tagged strings. 
-Most importantly, binary functions return no result if the two language tags are not identical. For example, `CONTAINS("foo"@en, "foo"@gr)` will return no result. This behavior, including any edge cases are described in the [SPARQL recommendations](https://www.w3.org/TR/sparql11-query/#func-strings) in more detail.
+Many functions follow the [functions of SPARQL](https://www.w3.org/TR/sparql11-query/#SparqlOps) with the same name.
 
-### Functions for numbers
+### When a function has no result
 
-All standard arithmetic operations, including addition (`+`), subtraction (`-`), multiplication (`*`), and division (`/`), are fully supported. Numeric values can also be compared via the operators `<`, `<=`, `=>`, and `>`.   
+A function that gets a value it cannot work on has no result: `STRLEN(42)` and `1 / 0` are undefined. Such an expression is an error if it contains no variables. Otherwise, a rule derives no fact for a match in which one of its expressions is undefined. It still derives the facts of all other matches. Nemo counts these cases and warns about them:
 
-In addition, Nemo provides many useful arithmetic functions. Currently, these include the following functions on single input parameters:
-`ABS` (absolute), `SQRT` (square root), `SIN` (sine), `COS` (cosine), `TAN` (tangent), `ROUND` (rounding up or down), `CEIL` (rounding up), `FLOOR` (rounding down), 
-and `INVERTSIGN` (multiply by negative one). Moreover, the following functions require two parameters:
-- `LOG(x,y)`: computes the logarithm of x to base y
-- `POW(x,y)`: computes the power of x to the y.
-- `REM(x,y)`: computes the remainder of dividing x by y.
-- `BITSHL(x,y)`: computes the bitwise left shift of value x by the base y.
-- `BITSHR(x,y)`: computes the bitwise arithmetic right shift of value x by the base y.
-- `BITSHRU(x,y)`: computes the bitwise logical right shift of value x by the base y.
+```txt wrap
+[N2503] Warning: dropped 1 derivation of `length`: an argument has the wrong type
+```
 
-And finally, the following functions can be called with arbitrary many input parameters:
-- `SUM(x_1, ..., x_n)`: computes the sum of the given arguments
-- `PRODUCT(x_1, ..., x_n)`: computes the product of the given arguments
-- `MIN(x_1, ..., x_n)`: returns the minimum of the given arguments
-- `MAX(x_1, ..., x_n)`: returns the maximum of the given arguments
-- `LUKA(x_1, ..., x_n)`: computes the Łukasiewicz t-norm for the given arguments
-- `BITAND(x_1, ..., x_n)`: computes the bitwise "and" of the given arguments
-- `BITOR(x_1, ..., x_n)`: computes the bitwise "or" of the given arguments
-- `BITXOR(x_1, ..., x_n)`: computes the bitwise "xor" of the given arguments
+In the tables below, *number* is an integer, a decimal, a double or a float, and *string* is a string with or without a language tag, unless the text says otherwise. See [Datatypes](/nemo-doc/reference/datatypes) for the kinds of values.
 
-It is also possible to mix numeric types, which implicitly converts them to 64-bit floating point numbers. For example, `SUM(3 * 4.0, 5, 1.0)` returns the 64-bit floating point number `18.0`.
+## Operators
 
-### Conversion functions
+| Operator | Meaning |
+|---|---|
+| `x + y`, `x - y`, `x * y` | Sum, difference and product. Also `SUM(x, …)` and `PRODUCT(x, …)` for any number of arguments. |
+| `x / y` | Quotient. Two integers divide exactly: `7 / 2` is `3.5`, and `8 / 2` is `4`. |
+| `-x` | The number with its sign changed. Also `INVERTSIGN(x)`. |
+| `x = y`, `x != y` | Whether two values are the same value, or different ones. |
+| `x == y`, `x !== y` | Whether two values are equal, or unequal, where numbers of different kinds are compared by their size: `1 == 1.0d` is true, `1 = 1.0d` is not. |
+| `x < y`, `x <= y`, `x > y`, `x >= y` | The order of numbers, strings without a language tag, booleans, dates, times, durations and tuples. |
+| `t[i]` | The part of a tuple at position `i`, or of a map under the key `i`. Also `GET(t, i)`. |
 
-Nemo supports the following conversion functions:
-- `INT`: Convert the given value to an integer. This works for various datatypes (not just numbers), but only for data that already corresponds to an integer. The following all evaluate to `42`: `INT(42)`, `INT(42.0)`, `INT("42")`, `INT("42"^^<http://www.w3.org/2001/XMLSchema#gYear>)`, `INT(ROUND(42.1)), INT("0x2A"), INT("0o52"), INT("0b101010")`. However, `INT(42.1)` does not return a result.
-- `DOUBLE`: Convert a given value to a double. This function works for various datatypes (not just numbers). For example, the following evaluate to `42.0`: `DOUBLE(42)`, `DOUBLE("42.0")`, `DOUBLE("42").`
-- `FLOAT`: Convert a given value to a float. This is analogous to `DOUBLE` but for 32bit floating point numbers.
-- `IRI`: Convert a string value into an IRI
+Parts in square brackets are read first, then come the minus sign, `*` and `/`, `+` and `-`, and last the comparisons. Operators of one level group from the left, so `10 - 4 - 3` is `3`. Parentheses change the order.
 
+Every operator can also be written as a function: `SUBTRACTION`, `DIVISION`, `EQUALITY` (`=`), `UNEQUALITY` (`!=`), `VALUEEQUALITY` (`==`), `VALUEUNEQUALITY` (`!==`), `NUMLESS`, `NUMLESSEQ`, `NUMGREATER` and `NUMGREATEREQ`.
 
-### Boolean functions
+The arithmetic operators also work on [dates and durations](#dates-times-and-durations).
 
-Nemo supports the usual Boolean functions (`AND`, `OR`, and `NOT`), but requires them to be written in prefix-notation like other functions, e.g., `OR(?X,?Y)` rather than `?X OR ?Y`. 
+**Numbers of different kinds.** The result has the wider kind of the two: integers and decimals give an exact result, a float makes the result a float, and a double makes it a double.
 
-### Checking the datatype
+**Order.** `<` compares numbers across their kinds. Strings are compared by the code points of their characters, so `"Z" < "a"`. `false` comes before `true`, and earlier dates come before later ones. Values of two different kinds, such as a number and a string, have no order, and comparing them is undefined.
 
-Nemo provides built-in functions to check whether a value is of a certain type:
+**Equality.** `=` and `!=` work for all values. `==` and `!==` also compare points in time across time zones, durations by their length, and tuples and maps part by part. Comparing a literal of an unknown datatype with another literal by `==` is undefined.
 
-- `isInteger`: tests if the argument is an integer number
-- `isFloat`: tests if the argument is a 32bit floating point number (float)
-- `isDouble`: tests if the argument is a 64bit floating point number (double)
-- `isIri`: tests if the argument is an IRI, including a "plain constant", which Nemo considers to be relative IRIs
-- `isNumeric`: tests if the argument is of any numeric type
-- `isNull`: tests if the argument is a named null (blank node)
-- `isString`: tests if the argument is a plain string (without a language tag)
+## Numbers
 
-For example, the following program computes `result("true"^^<http://www.w3.org/2001/XMLSchema#boolean>)`:
+| Function | Result |
+|---|---|
+| `ABS(x)` | The absolute value |
+| `ROUND(x)` | The nearest integer, where halves are rounded up: `ROUND(-2.5)` is `-2` |
+| `CEIL(x)`, `FLOOR(x)` | The next integer up, or down |
+| `REM(x, y)` | The remainder of dividing the integer `x` by the integer `y` |
+| `MAX(x, …)`, `MIN(x, …)` | The largest, or smallest, argument |
+| `POW(x, y)` | `x` to the power of `y`. It is exact if `x` is exact and `y` is an integer that is not negative, and a double otherwise. |
+| `SQRT(x)` | The square root |
+| `LOG(x, b)` | The logarithm of `x` in the base `b` |
+| `SIN(x)`, `COS(x)`, `TAN(x)` | Sine, cosine and tangent of an angle in radians |
+| `BITAND(x, …)`, `BITOR(x, …)`, `BITXOR(x, …)` | The bitwise *and*, *or* and *exclusive or* of integers |
+| `BITSHL(x, n)`, `BITSHR(x, n)` | The integer `x`, shifted by `n` bits to the left, or to the right while keeping its sign |
+| `LUKA(x, …)` | The Łukasiewicz t-norm: the sum of the arguments minus one less than their number, but at least 0 |
+
+`ROUND`, `CEIL` and `FLOOR` give an integer for a decimal, and a double or a float for a double or a float.
+
+## Strings
+
+| Function | Result |
+|---|---|
+| `STRLEN(s)` | The number of characters |
+| `UCASE(s)`, `LCASE(s)` | The string in upper case, or in lower case |
+| `CONCAT(s, …)` | The strings, joined end to end |
+| `SUBSTR(s, i)`, `SUBSTR(s, i, n)` | The part of the string from position `i` on, to its end or of length `n`. The first character has position 1. |
+| `STRBEFORE(s, t)`, `STRAFTER(s, t)` | The part of `s` before, or after, the first place where `t` occurs, or `""` if it does not occur |
+| `STRTRIM(s)`, `STRTRIMSTART(s)`, `STRTRIMEND(s)` | The string without whitespace at both ends, at its start, or at its end |
+| `STRREV(s)` | The string in reverse |
+| `CONTAINS(s, t)`, `STRSTARTS(s, t)`, `STRENDS(s, t)` | Whether `s` contains `t`, starts with it, or ends with it |
+| `STRSPLIT(s, t)` | The parts of `s` between the occurrences of `t`, as a tuple: `STRSPLIT("a,b", ",")` is `("a", "b")` |
+| `STRJOIN(p, t)` | The strings of the tuple `p`, with `t` between them |
+| `COMPARE(x, y)` | `-1`, `0` or `1`, if `x` is less than, equal to, or greater than `y`. It compares all values that `<` can compare. |
+| `LEVENSHTEIN(s, t)` | The edit distance: how many characters must be inserted, deleted or replaced to turn `s` into `t` |
+| `URIENCODE(s)`, `URIDECODE(s)` | The string with special characters percent-encoded for a URI, or decoded again |
+| `MD5(s)`, `SHA1(s)`, `SHA256(s)`, `SHA384(s)`, `SHA512(s)` | The hash of a plain string, in hexadecimal digits |
+
+### Format strings
+
+A string with an `f` in front of it can contain expressions between braces. Each of them is replaced by its value, written as `STR` writes it:
 
 ```nemo
-data("1.0") .
-result(isString(?x)) :- data(?x) .
+card(f"{?name} is {2026 - ?year} years old") :- person(?name, ?year) .
 ```
 
-### Nesting functions
+A literal brace is written twice, as `{{` or `}}`. Like other strings, a format string can span several lines between `f"""` and `"""`.
 
-Built-in functions can be nested arbitrarily. For example, the following is a valid expression:
+### Regular expressions
+
+| Function | Result |
+|---|---|
+| `REGEX(s, pattern)` | Whether the pattern matches some part of the string |
+| `REPLACE(s, pattern, new)` | The string with every match of the pattern replaced. `$1`, `$2`, … in the replacement stand for the groups of the pattern. |
+
+Both functions take flags as an additional last argument: `i` ignores case, `m` lets `^` and `$` match at every line, `s` lets `.` match line breaks, `x` ignores spaces in the pattern, and `q` reads the pattern as plain text.
 
 ```nemo
-result(?s) :- temp(?t), ?s = CONCAT(UCASE("temp: "), STR(?t)) .
+date(?text) :- entry(?text), REGEX(?text, "^\d+-\d+-\d+$") .
+
+% 15.03.2024
+german(REPLACE("2024-03-15", "(\d+)-(\d+)-(\d+)", "$3.$2.$1")) .
 ```
 
-***Known restriction in version 0.10:***
-Currently, infix operators are not allowed within nested terms. As a workaround, it is possible to use the prefix-notation for such functions.
+### Language tags
 
-| Infix    | Name          |
-| -------- | --------------|
-| `=`      | `EQUALITY`    |
-| `!=`     | `UNEQUALITY`  |
-| `>`      | `NUMGREATER`  |
-| `>=`     | `NUMGREATEREQ`|
-| `<`      | `NUMLESS`     |
-| `<=`     | `NUMLESSEQ`   |
-| `+`      | `SUM`         |
-| `-`      | `SUBTRACTION` |
-| `*`      | `PRODUCT`     |
-| `/`      | `DIVISION`    |
+| Function | Result |
+|---|---|
+| `LANG(s)` | The language tag of a string such as `"Tee"@de`, or `""` for other strings, numbers, booleans and dates |
+| `STRLANG(s, tag)` | The string with a language tag |
+| `langMatches(tag, range)` | Whether a tag belongs to a language: `"en"` matches `en` and `en-GB`, and `"*"` matches every tag |
 
-As an example, consider the following rule:
+Functions that change a string, such as `UCASE` and `SUBSTR`, keep its language tag. `CONCAT` keeps a tag that all its arguments have. In functions that take two strings, such as `CONTAINS`, the second string has no tag or the tag of the first one; otherwise the result is undefined.
+
+## Dates, times and durations
+
+| Function | Result |
+|---|---|
+| `YEAR(x)`, `MONTH(x)`, `DAY(x)` | These parts of a date, a dateTime or a duration |
+| `HOURS(x)`, `MINUTES(x)`, `SECONDS(x)` | These parts of a time, a dateTime or a duration |
+| `TZ(x)` | The time zone as a string, such as `"Z"` or `"+01:00"`, or `""` if there is none |
+| `TIMEZONE(x)` | The time zone as a duration |
+| `ADJUST(x, d)` | The same point in time, written for the time zone that the duration `d` stands for |
+| `NOW()` | The time at which the run started. It is the same everywhere in one run. |
+
+The arithmetic operators compute with these values:
+
+| Expression | Result |
+|---|---|
+| `date - date`, `dateTime - dateTime`, `time - time` | The duration between them |
+| `date + duration`, `dateTime + duration`, and the same with `-` | Another date or dateTime |
+| `time + duration`, `time - duration` | Another time, if the duration has no months |
+| `duration + duration`, `duration - duration` | A duration, if both have months only, or neither has months |
+| `duration * number`, `duration / number` | A duration |
+| `duration / duration` | The ratio of two durations, as a number |
 
 ```nemo
-r(1, 0).
-r(1, 1).
-r(2, 2).
-r(3, 1).
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-% Valid rule
-result(?x, ?y) :- r(?x, ?y), OR(NUMGREATER(?x, 2), EQUALITY(?y, 0)).
+trip(lisbon, "2024-03-01"^^xsd:date, "2024-03-15"^^xsd:date) .
 
-% Invalid rule
-% result(?x, ?y) :- r(?x, ?y), OR(?x > 2, ?y = 0).
+% 14 days, "P14D"
+length(?trip, ?last - ?first) :- trip(?trip, ?first, ?last) .
+
+% One month earlier, "2024-02-01"
+reminder(?trip, ?first - "P1M"^^xsd:yearMonthDuration) :-
+    trip(?trip, ?first, _) .
 ```
+
+## Converting values
+
+| Function | Result |
+|---|---|
+| `STR(x)` | The text of a value: an IRI without its brackets, a number as its digits, a string without its language tag. It is undefined for nulls, tuples and maps. |
+| `fullStr(x)` | The value as it is written in a program, with quotes, brackets and markers: `fullStr("a")` is the string `"\"a\""` |
+| `INT(x)` | An integer, from a number without its fraction, a boolean, or a string such as `"42"` or `"0x2A"` |
+| `DOUBLE(x)`, `FLOAT(x)` | A double or a float, from a number, a boolean or a string |
+| `IRI(s)` | The IRI with the given text |
+| `DATETIME(x)` | A dateTime, from a string, or from a date, whose beginning it is |
+| `DATE(x)`, `TIME(x)` | A date or a time, from a string, or from a dateTime that contains it |
+| `DURATION(x)`, `DAYTIMEDURATION(x)`, `YEARMONTHDURATION(x)` | A duration, from a string, or the matching part of another duration |
+| `STRDT(s, type)` | The value with the given text and datatype: `STRDT("2024-03-01", xsd:date)` is a date |
+
+A string that does not describe a value of the wanted kind has no result. This makes the conversions useful as filters: `INT("many")` is undefined, so a rule that uses it skips this value.
+
+## Testing the kind of a value
+
+| Function | True for |
+|---|---|
+| `isIri(x)` | IRIs, including plain names such as `alice` |
+| `isString(x)` | Strings without a language tag |
+| `isLangString(x)` | Strings with a language tag |
+| `isNumeric(x)` | Numbers of any kind |
+| `isInteger(x)`, `isDecimal(x)` | Integers; integers and decimals |
+| `isDouble(x)`, `isFloat(x)` | Doubles; floats |
+| `isBoolean(x)` | `true` and `false` |
+| `isDateTime(x)`, `isDate(x)`, `isTime(x)` | DateTimes; dates; times |
+| `isDuration(x)` | Durations of any kind |
+| `isDayTimeDuration(x)`, `isYearMonthDuration(x)` | Durations without months; durations of months only |
+| `isNull(x)` | [Nulls](/nemo-doc/reference/datatypes#nulls) |
+| `isTuple(x)`, `isMap(x)` | Tuples; maps |
+| `isType(x, type)` | Values of the given [type](/nemo-doc/reference/types#testing-a-value) |
+
+`DATATYPE(x)` gives the datatype of a literal as an IRI, such as `xsd:integer`. It is undefined for IRIs, nulls, tuples and maps.
+
+`asType(x, type)` gives the value itself under another type name. See [Declarations and types](/nemo-doc/reference/types#type-names).
+
+## Logic
+
+| Function | Result |
+|---|---|
+| `AND(a, …)` | Whether all arguments are true |
+| `OR(a, …)` | Whether at least one argument is true |
+| `NOT(a)` | Whether the argument is false |
+
+The arguments can be comparisons, as in `OR(?x > 2, ?y = 0)`. A number counts as true unless it is zero, and a string unless it is empty.
+
+In a rule body, conditions that are separated by commas must all hold, and `not` negates a condition, so `AND` and `NOT` are mostly useful inside other calls.
+
+## Tuples and maps
+
+| Function | Result |
+|---|---|
+| `GET(t, i)`, also `t[i]` | The part of a tuple at position `i`, starting at 0, or of a map under the key `i` |
+| `LENGTH(t)` | The number of parts |
+| `LABEL(t)` | The label, or `""` if there is none |
+| `APPEND(t, x)` | The tuple with `x` as an additional last part |
+| `SUBTUPLE(t, i)`, `SUBTUPLE(t, i, n)` | The parts of a tuple from position `i` on, to its end or `n` of them. It is undefined if there are fewer. |
+| `KEYS(m)` | The keys of a map, as a tuple |
+| `HASKEY(m, k)` | Whether a map has the key `k` |
+
+See [Tuples and maps](/nemo-doc/reference/structures) for how these values are written and matched.
+
+## Random values
+
+| Function | Result |
+|---|---|
+| `RAND()` | A random double between 0 and 1 |
+| `UUID()` | A new IRI of the form `urn:uuid:…` |
+| `STRUUID()` | A new UUID as a string |
+
+These functions give another value for every fact that a rule derives, and other values in every run.

@@ -1,0 +1,6 @@
+differentPrices(fruit, 7) .
+differentPrices(vegetable, 5) .
+total(fruit, 9) .
+total(vegetable, 5) .
+average(fruit, 3) .
+average(vegetable, 2.5) .

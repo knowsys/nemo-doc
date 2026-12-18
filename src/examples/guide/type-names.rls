@@ -1,0 +1,13 @@
+@type person = iri .
+@type town = iri .
+
+@declare livesIn(who: person, where: town) .
+@declare mayor(of: town, who: person) .
+
+livesIn(alice, dresden) .   livesIn(bob, leipzig) .
+mayor(dresden, cho) .       mayor(leipzig, daniel) .
+
+governedBy(?who, ?mayor) :-
+    livesIn(?who, ?where), mayor(?where, ?mayor) .
+
+@output governedBy .

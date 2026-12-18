@@ -1,0 +1,69 @@
+---
+title: Declarations and types
+description: Finding mistakes before a program runs.
+---
+import Example from '@components/Example.astro';
+
+Is the second argument of `person` the year of birth or the town? As programs grow, it becomes easy to mix up the arguments of a predicate. A *declaration* gives them names and says what kind of values they have.
+
+<Example name="guide/declare" />
+
+## Declaring a predicate
+
+```nemo
+@declare person(name: string, born: int, town: string) .
+```
+
+`string` is the type of texts, and `int` the type of whole numbers. Names have the type `iri`, and `any` allows all values. The [reference](/nemo-doc/reference/types#types) lists the other types.
+
+The names of the arguments can now be used in facts and rules. The order does not matter, and a condition can leave out the arguments that it does not need. `person(name: ?name, born: ?year)` replaces `person(?name, ?year, _)`.
+
+Nemo checks all facts and rules against the declaration. The fact `person("Daniel Tanaka", "1934", "Erfurt")` has a text in the place of the year:
+
+```txt wrap
+[N3202] Error: argument 2 of `person` is declared as int, but this value has type string
+```
+
+You find the mistake before the program runs, and at the place where it was made. If the data comes from a file, the [formats of the import](/nemo-doc/guide/data#what-the-columns-contain) have to fit the declaration.
+
+Even without declarations, Nemo finds some mistakes. It works out what kind of values each argument has, and warns about a rule that can never derive a fact.
+
+## Names for types
+
+In the next program, all values are names. But some of them stand for people, and the others for towns:
+
+<Example name="guide/type-names" />
+
+`@type` defines `person` and `town` as two types, which both have names as their values. Nemo then makes sure that no rule takes a person for a town. It refuses this rule, where the arguments of `mayor` are in the wrong order:
+
+```nemo
+governedBy(?who, ?mayor) :-
+    livesIn(?who, ?where), mayor(?mayor, ?where) .
+```
+
+```txt wrap
+[N3208] Error: `?where` is used as a `town` and as a `person` in this rule
+```
+
+The values are not changed by this. `alice` remains a name like any other, and only the rules are checked.
+
+## Types for nested values
+
+Types are especially useful for [tuples and maps](/nemo-doc/guide/structures). A formula such as 1 + 2 · 3 can be written as a tuple whose parts are formulas again. The type `formula` describes all formulas, however deeply they are nested:
+
+<Example name="guide/formulas" />
+
+- The sign `|` means *or*. A formula is a number, a sum or a product.
+- The type uses its own name for the parts of sums and products.
+- The predicate `raw` contains values of all kinds. The function `isType` keeps those that are formulas. After this test, Nemo knows that the value fits the declaration of `formulas`.
+
+The last three rules then compute the value of each formula from the values of its parts.
+
+## When to use declarations
+
+Nemo needs no declarations, and short programs are often easier to read without them. They are worthwhile for predicates with many arguments, for data from outside, and for programs that several people work on. Editors show a declaration, and the comment above it, when the mouse is over the name of the predicate.
+
+## Try it yourself
+
+- Remove the `isType` condition in the last program, and read the message.
+- Declare the predicate `trip` in the [example on lists](/nemo-doc/guide/structures#lists). The type `tuple` stands for tuples of any length.

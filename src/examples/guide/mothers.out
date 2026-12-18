@@ -1,0 +1,6 @@
+mother(alice, cho) .
+mother(bob, _:0) .
+mother(cho, _:1) .
+grandmother(alice, _:1) .
+unknownMother(bob) .
+unknownMother(cho) .

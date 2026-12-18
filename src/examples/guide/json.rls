@@ -1,0 +1,11 @@
+@import project from json {
+    resource: "projects.json",
+    path: "/projects",
+    columns: ("title", "lead", "members"),
+    format: (string, string?, any)
+} .
+
+teamSize(?title, LENGTH(?members)) :- project(?title, _, ?members) .
+withoutLead(?title) :- project(?title, ?lead, _), isNull(?lead) .
+
+@output project, teamSize, withoutLead .

@@ -1,0 +1,32 @@
+@prefix wd: <http://www.wikidata.org/entity/> .
+
+% influence(person, other): the other influenced the person (P737)
+@import influence(?person, ?other) from sparql {
+    endpoint: <https://query-next.wikidata.org/sparql>,
+    query: """
+        PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+        SELECT ?person ?other WHERE { ?person wdt:P737 ?other }
+    """
+} where reached(?person) .
+
+% label(item, name): names from the label service of Wikidata
+@import label(?item, ?name) from sparql {
+    endpoint: <https://query-next.wikidata.org/sparql>,
+    query: """
+        PREFIX wikibase: <http://wikiba.se/ontology#>
+        SELECT ?item ?itemLabel WHERE {
+            SERVICE wikibase:label {
+                <http://www.bigdata.com/rdf#serviceParam>
+                    wikibase:language "mul,en" } }
+    """
+} where reached(?item) .
+
+% Start from Jane Austen, and follow the influences:
+reached(wd:Q36322) .
+reached(?other) :- influence(_, ?other) .
+
+influencedBy(STR(?name), STR(?otherName)) :-
+    influence(?person, ?other),
+    label(?person, ?name), label(?other, ?otherName) .
+
+@output influencedBy .

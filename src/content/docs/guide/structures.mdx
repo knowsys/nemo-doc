@@ -1,0 +1,65 @@
+---
+title: Tuples and maps
+description: Values that are made of other values.
+---
+import Example from '@components/Example.astro';
+
+Some things are best described by several values that belong together: a position on a map has a column and a row, and a journey has a list of stops. Nemo can treat such a combination as one value.
+
+## Tuples
+
+A *tuple* is a row of values in parentheses, such as `(2, 3)`.
+
+<Example name="guide/tuples" />
+
+The position of a place is one argument of `place`, so the predicate has two arguments and not three. A rule can take a tuple apart by writing variables inside of it:
+
+```nemo
+column(?name, ?column) :- place(?name, (?column, _)) .
+```
+
+In the same way, a rule builds a new tuple in its head. The rule for `below` gives the position one row further down.
+
+A name in front of a tuple is called a *label*. It says what kind of thing the tuple describes. The predicate `way` contains ways on foot and by bus, which have different parts. The condition `way(bus(?line, ?from, _))` finds only those by bus.
+
+## Lists
+
+A tuple can have any number of parts, so it can also be a list. The function `APPEND` gives a list with one more value at the end. The following program finds train journeys and collects their stops:
+
+<Example name="guide/lists" />
+
+The first rule for `trip` begins a list with two towns, and the second rule adds the next town to it. This works for journeys of any length.
+
+`?stops[1]` reads one value of a list. The positions begin at 0, so this is the second stop. `LENGTH` gives the number of values, and `SUBTUPLE` a part of the list: here, everything between the first and the last stop.
+
+:::caution
+If there was a circle in the railway, the journeys could become longer and longer, and the program would not end. A [condition that stops the rule](/nemo-doc/guide/computing#programs-that-go-on-forever) would then be necessary, such as a largest length.
+:::
+
+## Maps
+
+In a *map*, each part has a name, which is called its *key*. Maps are useful if things have many properties, and not all have the same ones:
+
+<Example name="guide/maps" />
+
+There are two ways to read a map:
+
+- A map with variables in a condition fits only the maps with exactly the same keys. The rule for `austen` would not find a book that also has the key `pages`.
+- `?book[title]` reads the value of one key, whatever other keys there are. `HASKEY` tests whether a key is there.
+
+Objects in JSON files become maps when they are imported. Their keys are texts and not names, as in `{"title": "Emma"}`, so reading them needs quotes: `?book["title"]`.
+
+## Collecting values
+
+The aggregates `#tuple` and `#map` collect a whole group into one value:
+
+<Example name="guide/collect" />
+
+The last rule makes one text of each group. `STR` turns the names into texts, `#tuple` collects them, and `STRJOIN` puts them together with a comma in between.
+
+## Try it yourself
+
+- Find the journeys that stop in Erfurt on the way, but do not begin or end there. A condition on one trip to Erfurt and another one from Erfurt is enough.
+- Write a rule that gives a map with the first and the last stop for each journey to Frankfurt.
+
+The reference describes [all details of tuples and maps](/nemo-doc/reference/structures).

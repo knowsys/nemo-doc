@@ -1,0 +1,51 @@
+---
+title: Parameters and modules
+description: Changing a program in one place, and using rules more than once.
+---
+import Example from '@components/Example.astro';
+
+A good program can be used again: with other data, for another question, or as a part of a larger program. Parameters and modules help with this.
+
+## Parameters
+
+The following program finds the ancestors of one person, up to a certain number of generations. Both are *parameters*:
+
+<Example name="guide/parameters" />
+
+The name of a parameter starts with `$`. It stands for the same value everywhere in the program, so a change in the first two lines is enough to ask another question. The `: int` after the name says that the value has to be a whole number.
+
+On the command line, you can set a parameter without changing the program:
+
+```bash
+nmo ancestors.rls --param person=cho --param generations=1
+```
+
+## Modules
+
+The two rules for ancestors have appeared several times in this guide. They would work in the same way for flights between airports or for links between web pages: they find everything that can be reached over any number of steps. A *module* contains such rules once, and lets us use them for different predicates.
+
+<Example name="guide/block" />
+
+The module `ancestry` is written between braces. It says what it needs and what it offers:
+
+- `@input parent` is a predicate that the module does not have itself. Whoever uses the module provides it.
+- `@output ancestor` is the predicate that the module offers.
+
+`@use` makes a copy of the module. In the first copy, `mother` takes the place of `parent`, and in the second one, `father` does. The word after `as` is the name of the copy, and `mothers::ancestor` is its result.
+
+All other predicates of a module are its own. If your program has a predicate with the same name, the two have nothing to do with each other. So you can use a module without knowing how it works inside.
+
+## Modules in files
+
+A module can also be a file, which many programs can use. It is written like any other program, and names what it offers in an `@output`. `@use hops` reads the file `hops.rls` from the directory of the program:
+
+<Example name="guide/flights" files={["hops.rls"]} />
+
+The module has a parameter `$limit` with the value 3. The first `@use` sets it to 1, and the second one leaves it as it is.
+
+Modules in other directories have names such as `graph::closure`, which stands for the file `graph/closure.rls`. The reference on [modules](/nemo-doc/reference/modules) describes how files are found.
+
+## Try it yourself
+
+- Use the module `ancestry` a third time, for both parents together.
+- Add an output to `hops.rls` that gives the smallest number of steps between two places.

@@ -1,0 +1,79 @@
+---
+/**
+ * An example program, with its input files, its result and a link that opens it in Nemo Web
+ *
+ * The program is `src/examples/<name>.rls`. Its result is in `<name>.out` beside it, as `nmo`
+ * prints it. Input files are given relative to the directory of the program.
+ */
+import { Code, TabItem, Tabs } from "@astrojs/starlight/components";
+import { webLink } from "@lib/webLink";
+
+interface Props {
+  name: string;
+  files?: string[];
+}
+
+const { name, files = [] } = Astro.props;
+
+const texts = import.meta.glob<string>("../examples/**/*", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+function textOf(path: string): string {
+  const text = texts[`../examples/${path}`];
+  if (text === undefined) {
+    throw new Error(`There is no file src/examples/${path}`);
+  }
+  return text.trimEnd();
+}
+
+const directory = name.slice(0, name.lastIndexOf("/") + 1);
+const program = textOf(`${name}.rls`);
+const inputs = files.map((file) => ({
+  name: file,
+  text: textOf(directory + file),
+}));
+const result = `../examples/${name}.out` in texts && textOf(`${name}.out`);
+const languages: Record<string, string> = {
+  rls: "nemo",
+  json: "json",
+  ttl: "turtle",
+};
+const languageOf = (file: string) =>
+  languages[file.slice(file.lastIndexOf(".") + 1)] ?? "txt";
+---
+
+<div class="example">
+  <Tabs>
+    <TabItem label="Program">
+      <Code code={program} lang="nemo" />
+    </TabItem>
+    {
+      inputs.map((input) => (
+        <TabItem label={input.name}>
+          <Code code={input.text} lang={languageOf(input.name)} />
+        </TabItem>
+      ))
+    }
+    {
+      result && (
+        <TabItem label="Result">
+          <Code code={result} lang="nemo" />
+        </TabItem>
+      )
+    }
+  </Tabs>
+  <a class="open" href={webLink(program, inputs)}>Open in Nemo Web</a>
+</div>
+
+<style>
+  .open {
+    display: block;
+    width: fit-content;
+    margin-top: 0.5rem;
+    margin-inline-start: auto;
+    font-size: var(--sl-text-sm);
+  }
+</style>

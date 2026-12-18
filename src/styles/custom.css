@@ -1,2 +1,4 @@
-:root {
+/* Code in a table cell stays on one line, such as `x * y` in the table of operators. */
+.sl-markdown-content td code {
+  white-space: nowrap;
 }
