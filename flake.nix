@@ -168,8 +168,8 @@
                   drv = pkgs.writeShellScriptBin "check-links" ''
                     LANG="C.UTF-8" ${pkgs.html-proofer}/bin/htmlproofer \
                     --allow-hash-href \
-                    --assume-extension \
-                    --empty-alt-ignore \
+                    --assume-extension .html \
+                    --ignore-empty-alt \
                     --ignore-status-codes 401 \
                     --ignore-urls ${pkgs.lib.concatStringsSep "," ignoreUrls} \
                     --swap-urls "^${lib.replaceString ":" "\\:" deployBase}/:/" \
