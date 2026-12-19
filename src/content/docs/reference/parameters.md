@@ -3,7 +3,7 @@ title: Global parameters
 description: Values that are set in one place, or from outside of the program.
 ---
 
-A global parameter is a name for a value that a program depends on. Its name starts with `$`:
+A global parameter gives a name to a configurable value. Declare it with `@parameter` and start its name with `$`:
 
 ```nemo
 @parameter $limit = 100 .
@@ -15,20 +15,20 @@ A parameter can be used in facts, in rules, in the options of imports and export
 
 ## Values
 
-The value can be any value that Nemo knows, and it can be computed:
+The declaration can supply a default value of any supported type, including a value computed from an expression:
 
 ```nemo
 @parameter $year = 2026 .
 @parameter $file = f"sales-{$year}.csv" .
 ```
 
-A parameter can have a [type](/nemo-doc/reference/types). Nemo then refuses other values:
+A parameter can specify a [type](/nemo-doc/reference/types). Nemo rejects values that do not match it:
 
 ```nemo
 @parameter $limit: int = 100 .
 ```
 
-A parameter without a value has to be set from outside:
+A parameter without a default value must be supplied when the program is used:
 
 ```nemo
 @parameter $file .
@@ -36,13 +36,13 @@ A parameter without a value has to be set from outside:
 
 ## Setting a parameter
 
-A value from outside takes the place of the value in the program. On the command line, the option `--param` sets it:
+A supplied value overrides the default in the program. On the command line, use `--param`:
 
 ```bash
 nmo sales.rls --param year=2025 --param 'file="other.csv"'
 ```
 
-The value is written as in a program. So a string needs its quotes, which have to be protected from the shell, while `--param name=alice` gives the name `alice`.
+Write the value as it would appear in a Nemo program. A string needs double quotes, protected from the shell by the surrounding single quotes in the example. By contrast, `--param name=alice` supplies the constant `alice`.
 
 Only parameters that the program declares can be set. The programming interfaces have a method for the same purpose, such as `set_parameter` in [Python](/nemo-doc/installation/python).
 

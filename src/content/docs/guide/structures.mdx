@@ -18,14 +18,14 @@ The position of each place is a tuple of its column and its row on the town map:
 <Example name="guide/tuples" />
 
 The fact `place("library", (2, 3))` has two arguments: the name of the place and its position.
-A rule can take a tuple apart by writing variables inside of it.
+A tuple in a condition can use variables to match its individual values.
 The first rule reads the column of each position and ignores the row:
 
 ```nemo
 column(?name, ?column) :- place(?name, (?column, _)) .
 ```
 
-In the same way, a rule builds a new tuple in its head.
+A rule can also build a new tuple in its head.
 The rule for `below` gives the position one row further down:
 
 ```nemo
@@ -34,7 +34,7 @@ below(?name, (?column, ?row + 1)) :- place(?name, (?column, ?row)) .
 
 ### Labels
 
-A tuple can have a *label*: a name before the parentheses that says what kind of thing the tuple describes.
+A tuple can have a *label*: a constant before the parentheses that says what kind of thing the tuple describes.
 The second part of the program uses labels to distinguish walking routes from bus routes:
 
 ```nemo
@@ -47,7 +47,7 @@ A `bus` tuple also includes the bus line as its first value.
 Although `bus(7, "library", "station")` looks like a fact, it is a tuple value, and `bus` is its label, not a predicate.
 The label is part of the value, so `walk("library", "market")` and `("library", "market")` are different values.
 
-A tuple in a condition only matches tuples with the same label and number of arguments.
+A tuple in a condition only matches tuples with the same label and number of values.
 The last rule therefore selects bus routes and ignores walking routes:
 
 ```nemo
@@ -56,34 +56,33 @@ busFrom(?line, ?from) :- way(bus(?line, ?from, _)) .
 
 ### Tuples as lists
 
-A tuple can have any number of arguments, so it can also be used as a list.
+A tuple can contain any number of values, so it can also be used as a list.
 The function `APPEND` returns a tuple with the given value appended to its end.
 The following program finds train journeys and collects their stops:
 
 <Example name="guide/lists" />
 
-The first rule for `trip` begins a list with two towns, and the second rule adds the next town to it. This works for journeys of any length.
+The first rule for `trip` starts a list with two towns. The second rule extends a journey by adding the next town to its list of stops. This works for journeys of any length.
 
-`?stops[1]` reads one value of a list. The positions begin at 0, so this is the second stop. `LENGTH` gives the number of values, and `SUBTUPLE` a part of the list: here, everything between the first and the last stop.
+`?stops[1]` reads the value at position 1. Positions start at 0, so this is the second stop. `LENGTH` returns the number of values, and `SUBTUPLE` extracts part of the list: here, all stops between the first and last.
 
 :::caution
-If there was a circle in the railway, the journeys could become longer and longer, and the program would not end. A [condition that stops the rule](/nemo-doc/guide/computing#programs-that-go-on-forever) would then be necessary, 
-such as a maximum length.
+If the railway routes formed a loop, journeys could keep revisiting the same stops, and the program would not finish. To stop the recursion, add a [condition that limits the length of each journey](/nemo-doc/guide/computing#programs-that-go-on-forever).
 :::
 
 ## Maps
 
-In a *map* is a collection of key-value pairs. 
-Maps are useful if things have many properties, and not all have the same ones:
+A *map* is a collection of key-value pairs. A *key* identifies a value within the map, such as `title` in `{title: "Emma"}`.
+Maps are useful for describing things with different sets of properties:
 
 <Example name="guide/maps" />
 
 There are two ways to read a map:
 
-- A map with variables in a condition fits only the maps with exactly the same keys. The rule for `austen` would not find a book that also has the key `pages`.
-- `?book[title]` reads the value of one key, whatever other keys there are. `HASKEY` tests whether a key is there.
+- A map with variables in a condition matches only maps with exactly the same keys. The rule for `austen` would not find a book that also has the key `pages`.
+- `?book[title]` reads the value associated with `title`, regardless of the other keys. `HASKEY` checks whether a key is present.
 
-Objects in JSON files become maps when they are imported. 
+JSON objects imported as values become maps with string keys. A field named `title` in such a map is therefore read as `?book["title"]`.
 
 ## Collecting values
 
@@ -91,11 +90,11 @@ The aggregates `#tuple` and `#map` collect a whole group into one value:
 
 <Example name="guide/collect" />
 
-The last rule makes one text of each group. `STR` turns the names into texts, `#tuple` collects them, and `STRJOIN` puts them together with a comma in between.
+The last rule builds one string for each group. `STR` converts the constants to strings, `#tuple` collects them, and `STRJOIN` joins them with commas.
 
 ## Try it yourself
 
-- Find the journeys that stop in Erfurt on the way, but do not begin or end there. A condition on one trip to Erfurt and another one from Erfurt is enough.
-- Write a rule that gives a map with the first and the last stop for each journey to Frankfurt.
+- Find journeys that stop in Erfurt on the way, but do not begin or end there. A condition on one trip to Erfurt and another from Erfurt is enough.
+- Write a rule that builds a map with the first and last stop for each journey to Frankfurt.
 
-The reference describes [all details of tuples and maps](/nemo-doc/reference/structures).
+See the reference for more on [tuples and maps](/nemo-doc/reference/structures).

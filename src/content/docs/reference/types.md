@@ -3,7 +3,7 @@ title: Declarations and types
 description: Naming the arguments of predicates and checking their values.
 ---
 
-Nemo programs work without any declarations. A declaration names the arguments of a predicate and says what kind of values they hold. Nemo then checks the program before it runs, and refuses facts and rules that do not fit.
+Declarations are optional. A declaration specifies the types of a predicate's arguments and can also give them names. Nemo checks facts and rules against these types before the program runs.
 
 ## `@declare`
 
@@ -13,11 +13,11 @@ Nemo programs work without any declarations. A declaration names the arguments o
 
 The declaration gives the number of arguments and a type for each of them. The names are optional, so `@declare age(int) .` is possible, but every argument needs a type. A predicate has at most one declaration.
 
-A declaration only checks and names. It does not convert values, and it does not change how an import reads a file.
+A declaration names arguments and checks their types. It does not convert values or change how an import reads a file.
 
 ### Named arguments
 
-The arguments of a declared predicate can be given by name, in any order. Facts and the heads of rules give all arguments, while atoms in bodies can leave some out:
+The arguments of a declared predicate can be given by name, in any order. Facts and rule heads must supply all arguments; [atoms](/nemo-doc/reference/rules#atoms) in rule bodies can omit arguments they do not need:
 
 ```nemo
 person(town: "Leipzig", name: "Bob Lee", born: 1960) .
@@ -25,10 +25,10 @@ bornBefore1970(?name) :-
     person(name: ?name, born: ?year), ?year < 1970 .
 ```
 
-An atom names either all the arguments that it gives, or none.
+Within one atom, either name every supplied argument or give all arguments by position.
 
 :::caution
-Write a space after the colon if the value is a plain name: `person(id: alice)`. Without the space, `id:alice` is a [prefixed name](/nemo-doc/reference/programs#prefixes).
+Write a space after the colon if the value is a plain constant: `person(id: alice)`. Without the space, `id:alice` is a [prefixed constant](/nemo-doc/reference/programs#prefixes).
 :::
 
 ## Types
@@ -36,7 +36,7 @@ Write a space after the colon if the value is a plain name: `person(id: alice)`.
 | Type | Values |
 |---|---|
 | `any` | All values |
-| `iri` | Names |
+| `iri` | Constants (IRIs) |
 | `string`, `langstring` | Strings without and with a language tag |
 | `int` | Integers |
 | `decimal` | Decimals and integers |
@@ -80,7 +80,7 @@ age(INT(?x)) :- raw(?x) .                % accepted
 
 ### Imports
 
-An import fits a declaration if its column formats cannot read other values. The format `any`, which is the default, can read all kinds of values, so a declared predicate usually needs a `format` in its import:
+An import matches a declaration if its column formats accept only values of the declared types. The default format, `any`, accepts all kinds of values, so an import for a declared predicate usually needs an explicit `format`:
 
 ```nemo
 @declare person(id: iri, name: string) .
@@ -104,7 +104,7 @@ A [condition](/nemo-doc/reference/imports#conditions) can exclude the other valu
 road("A4", segment(point(1, 2), point(3, 4))) .
 ```
 
-A type name also tells apart values that have the same kind but another meaning. Here, persons and towns are both names:
+Type names can also distinguish values of the same kind that have different roles. Here, people and towns are both represented by constants:
 
 ```nemo
 @type person = iri .
@@ -116,17 +116,17 @@ A type name also tells apart values that have the same kind but another meaning.
 confused(?x) :- livesIn(?x, _), mayor(?x, _) .
 ```
 
-Nemo refuses the last rule, since `?x` would be a person and a town at the same time:
+Nemo rejects the last rule because it uses `?x` as both a person and a town:
 
 ```txt wrap
 [N3208] Error: `?x` is used as a `person` and as a `town` in this rule
 ```
 
-The type names are used only for these checks. The values stay what they are, so a value that is written in a fact, such as `alice`, can stand for a person or for a town.
+These type names are used for checking rules; they do not change the values themselves. A constant written in a fact, such as `alice`, can therefore be used in either a `person` or a `town` argument.
 
-Nemo carries type names through the rules. If a rule takes its values from `livesIn`, the arguments that it derives have the type names `person` and `town`, also if the predicate has no declaration.
+Nemo carries type names through rules to the arguments of derived predicates. For example, arguments derived from `livesIn` retain the types `person` and `town`, even if their predicate has no declaration.
 
-`asType(?x, type)` gives a value another type name, for example to compare a person with a town after all:
+`asType(?x, type)` changes the type name used for checking a value. For example, it allows a comparison between a person and a town:
 
 ```nemo
 sameName(?who) :-
@@ -134,11 +134,11 @@ sameName(?who) :-
     asType(?who, iri) = asType(?town, iri) .
 ```
 
-`asType` tests nothing. It is only accepted if the value is known to be of the given type, apart from its type name.
+`asType` does not test or convert the value. Nemo accepts it only when the value is known to match the requested type apart from its type name.
 
 ### Alternatives
 
-A type name can stand for several other types. A value of any of them fits:
+A type can combine alternatives with `|`, meaning *or*. A value of any of the listed types is accepted:
 
 ```nemo
 @type city = iri .
@@ -169,8 +169,8 @@ formulas(?x) :- raw(?x), isType(?x, formula) .
 pair(?x) :- raw(?x), isType(?x, (int, string)) .
 ```
 
-Since a type name is not a part of a value, `isType(?x, city)` is true for every name if `city` is defined as `iri`. Nemo warns about a test that is always true.
+Since a type name is not a part of a value, `isType(?x, city)` is true for every constant if `city` is defined as `iri`. Nemo warns about a test that is always true.
 
 ## Without declarations
 
-Nemo works out the types of all predicates, declared or not. It uses them to warn about [rules that never apply](/nemo-doc/reference/rules#rules-that-never-apply), and editors show them when the mouse is over a name. A declaration is worthwhile for predicates with many arguments, for data from outside, and for modules that others use.
+Nemo works out the types of all predicates, whether declared or not. It uses them to warn about rules that never apply, and editors can show them when you hover over a predicate name. Declarations are especially useful for predicates with many arguments, imported data, and modules used by other programs.

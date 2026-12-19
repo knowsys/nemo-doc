@@ -90,7 +90,7 @@ export default defineConfig({
           label: "Guide",
           items: [
             { label: "Facts and rules", slug: "guide/facts-and-rules" },
-            { label: "Names, texts and numbers", slug: "guide/values" },
+            { label: "Constants, strings and numbers", slug: "guide/values" },
             { label: "Conditions and computing", slug: "guide/computing" },
             { label: "Negation", slug: "guide/negation" },
             { label: "Aggregates", slug: "guide/aggregates" },
@@ -121,7 +121,7 @@ export default defineConfig({
         {
           label: "Language reference",
           items: [
-            { label: "Programs and names", slug: "reference/programs" },
+            { label: "Program syntax", slug: "reference/programs" },
             { label: "Rules", slug: "reference/rules" },
             { label: "Datatypes", slug: "reference/datatypes" },
             { label: "Tuples and maps", slug: "reference/structures" },

@@ -15,20 +15,20 @@ Is the second argument of `person` the year of birth or the town? As programs gr
 ```
 
 This declaration gives each argument a name and a type: 
-`name` and `town` hold text (`string`), 
+`name` and `town` hold strings (`string`),
 while `born` holds a whole number (`int`). 
-Other types include `iri` for constants such as `alice`, 
+Other types include `iri` for constants such as `alice`,
 and `any` for values of any type. 
 The [reference](/nemo-doc/reference/types#types) lists all available types.
 
 The declaration also allows you to refer to arguments by name in facts and rules. 
 Named arguments can appear in any order. 
-In an atom, you can leave out arguments you do not need: 
+In a body atom, you can leave out arguments you do not need:
 `person(name: ?name, born: ?year)` means the same as `person(?name, ?year, _)`.
 
 Nemo checks facts and rules against the declaration before the program runs. 
 For example, `person("Daniel Tanaka", "1934", "Erfurt")` 
-gives the year as text instead of an integer, so Nemo reports an error:
+gives the year as a string instead of an integer, so Nemo reports an error:
 
 ```txt wrap
 [N3202] Error: argument 2 of `person` is declared as int, but this value has type string
@@ -44,7 +44,7 @@ rules that can never derive a fact.
 
 ## Names for types
 
-The next program uses names for both people and towns. Separate types let Nemo distinguish these two roles:
+The next program represents both people and towns with constants. Separate types let Nemo distinguish these two roles:
 
 <Example name="guide/type-names" />
 
@@ -59,8 +59,8 @@ governedBy(?who, ?mayor) :-
 [N3208] Error: `?where` is used as a `town` and as a `person` in this rule
 ```
 
-These type names do not change the values themselves. `alice` remains an ordinary constant; 
-the distinction between `person` and `town` is only used when validating rules.
+These type names do not change the values themselves. `alice` remains an ordinary constant;
+the distinction between `person` and `town` is used when checking rules.
 
 ## Types for nested values
 
@@ -68,7 +68,7 @@ Types can also describe the structure of [tuples and maps](/nemo-doc/guide/struc
 
 <Example name="guide/formulas" />
 
-The symbol `|` means *or*: a formula is a `num` tuple containing an integer, a `plus` tuple, or a `times` tuple. The two arguments of `plus` and `times` must themselves be formulas, so the definition refers to `formula` again.
+The symbol `|` means *or*: a formula is a `num` tuple containing an integer, a `plus` tuple, or a `times` tuple. The two values inside each `plus` or `times` tuple must themselves be formulas, so the definition refers to `formula` again.
 
 The predicate `raw` contains both valid formulas and other values. The first rule uses `isType(?f, formula)` to select the valid formulas. This check also tells Nemo that the values fit the declaration of `formulas`.
 

@@ -3,11 +3,11 @@ title: Python
 description: Using Nemo as a Python module.
 ---
 
-The Python module `nmo` runs Nemo programs, gives them data from Python, and returns the results as Python values.
+The Python module `nmo` lets you run Nemo programs, supply data from Python, and retrieve results as Python values.
 
 ## Installation
 
-The module is built from the source code with [maturin](https://www.maturin.rs/), which needs [Rust](https://rustup.rs/). In a virtual environment:
+Build the module from source with [maturin](https://www.maturin.rs/). You need [Rust](https://rustup.rs/) and an active Python virtual environment:
 
 ```bash
 git clone https://github.com/knowsys/nemo.git
@@ -44,10 +44,10 @@ for who, ancestor in engine.rows("ancestor"):
 - `reason` reads the imports and applies the rules.
 - `rows` returns the facts of a predicate as tuples. `to_pandas` returns them as a pandas `DataFrame`, and `to_arrow` as an Arrow table.
 
-Numbers, strings, booleans, dates, tuples and dictionaries become the matching Python values. A name such as `alice` becomes an `nmo.Iri`, since it is not the same as the string `"alice"`.
+Results use Python numbers, strings, booleans, dates, tuples and dictionaries. A Nemo constant such as `alice` is represented by `nmo.Iri`, which distinguishes it from the string `"alice"`.
 
-If the program has an error, `set_program` raises a `nmo.DiagnosticsError`, whose message shows the [problem and its place](/nemo-doc/reference/diagnostics).
+If the program has an error, `set_program` raises `nmo.DiagnosticsError`. Its message describes the [error and its location](/nemo-doc/reference/diagnostics) in the program.
 
 ## More information
 
-The [README of the module](https://github.com/knowsys/nemo/tree/main/nemo-python) describes all methods, and there are [examples](https://github.com/knowsys/nemo/tree/main/nemo-python/examples) for data frames, for adding facts step by step, and for handling errors.
+The [module README](https://github.com/knowsys/nemo/tree/main/nemo-python) describes its methods. The [examples](https://github.com/knowsys/nemo/tree/main/nemo-python/examples) cover data frames, adding facts incrementally, and handling errors.

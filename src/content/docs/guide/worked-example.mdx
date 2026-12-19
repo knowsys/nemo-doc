@@ -4,25 +4,32 @@ description: A complete program that combines a CSV file with data from Wikidata
 ---
 import Example from '@components/Example.astro';
 
-Where in Dresden can one see very old lime trees? The city publishes a list of its trees, but this list does not answer the question directly. It contains the scientific name of each species, such as *Tilia cordata*, and does not say which species are limes. This knowledge is in Wikidata. A Nemo program can bring the two together.
+Where in Dresden can you find very old lime trees? 
+The city publishes a list of its trees, 
+but this list does not answer the question directly.
+It contains the scientific name of each species, such as *Tilia cordata*,
+without saying which species are limes.
+Wikidata supplies that information.
+Nemo is a useful tool for combining multiple sources of data.
 
-This chapter uses features from most of the previous ones. The links lead back to the explanations.
+This example brings together features from the previous chapters, 
+with links back to their explanations.
 
 <Example name="guide/trees" />
 
 ## The trees
 
-The [data](https://github.com/knowsys/nemo-examples/tree/main/examples/lime-trees) comes from the [Open Data Portal of Dresden](https://opendata.dresden.de/). Each of its almost 87,000 lines describes one tree:
+The [data](https://github.com/knowsys/nemo-examples/tree/main/examples/lime-trees) comes from the [Open Data Portal of Dresden](https://opendata.dresden.de/). Each row describes one tree:
 
 ```txt wrap
 <https://www.openstreetmap.org/?mlon=13.85…&mlat=51.00…>,"Tilia platyphyllos",93,16
 ```
 
-The import reads the file directly from the web. Its [formats](/nemo-doc/guide/data#what-the-columns-contain) say that the species is a text, and that the age and the height are whole numbers. The location is a web address that shows the place on a map, and `any` reads it as a name.
+The import reads the file directly from the web. Its [column formats](/nemo-doc/guide/data#what-the-columns-contain) read the species as a string, and the age and height as whole numbers. The location is a web address pointing to a map, which `any` reads as a constant (IRI).
 
 ## The species
 
-Wikidata knows the relationships between plants. The property P171, *parent taxon*, leads from a species to its genus, and from a variety to its species. We need the opposite direction, over any number of steps. This is the same problem as finding all descendants of a person:
+Wikidata records how plants are classified. The property P171, *parent taxon*, links a species to its genus (a group of related species), or a variety to its species. We follow these links in the opposite direction, starting from the chosen genus and finding its species and varieties. This uses the same pattern as finding all descendants of a person:
 
 ```nemo
 species($genus) .
@@ -30,11 +37,11 @@ species(?child) :-
     species(?parent), wikidata(?child, wdt:P171, ?parent) .
 ```
 
-The import of `wikidata` has no query. It then stands for all triples of Wikidata, which are billions. That is possible since Nemo [only asks for what the rules need](/nemo-doc/guide/linked-data#what-nemo-asks-for): the children of the species found so far, and later their names. It also means that we can write the conditions on Wikidata's data as ordinary parts of a rule, and need no SPARQL.
+The import has no `query` option, so each Wikidata triple is available as a fact of the predicate `wikidata`. Nemo [fetches only the facts the rules need](/nemo-doc/guide/linked-data#what-nemo-asks-for): the species and varieties below the groups found so far, and later their labels. We can express these conditions in ordinary Nemo rules without writing a SPARQL query.
 
 ## The names
 
-To match the two sources, they need something in common. Here, it is the scientific name. Wikidata has names in many languages, and it stores a name that is the same in all of them with the language `mul`, for *multiple languages*. For plants, this is the scientific name:
+The two sources can be matched by scientific name. In this example, Wikidata provides these names as labels with the language tag `mul`, for *multiple languages*. The following rule selects those labels:
 
 ```nemo
 scientificName(?species, STR(?label)) :-
@@ -42,11 +49,11 @@ scientificName(?species, STR(?label)) :-
     wikidata(?species, rdfs:label, ?label), LANG(?label) = "mul" .
 ```
 
-A name from Wikidata is a text with a language tag, such as `"Tilia cordata"@mul`. The trees have the plain text `"Tilia cordata"`, which is [another value](/nemo-doc/reference/datatypes#strings). `STR` removes the tag. If it was missing, the program would run without an error and find nothing.
+A label from Wikidata is a string with a language tag, such as `"Tilia cordata"@mul`. The tree data uses the plain string `"Tilia cordata"`, which is a [different value](/nemo-doc/reference/datatypes#strings). `STR` removes the tag so the two can match. Without this conversion, the program would find no matching trees.
 
 ## The result
 
-Now the rule for the result is simple:
+The `oldTree` rule selects trees of the chosen genus whose recorded age is at least `$minAge`:
 
 ```nemo
 oldTree(?location, ?name, ?age) :-
@@ -54,9 +61,9 @@ oldTree(?location, ?name, ?age) :-
     scientificName(_, ?name) .
 ```
 
-The last rule [groups](/nemo-doc/guide/aggregates) the trees by species, and counts them. There are eight old lime trees, and the oldest is 337 years old. Open the link in the first argument to see where it stands.
+The last rule [groups](/nemo-doc/guide/aggregates) the trees by species, counts them, and finds the greatest age in each group. The displayed result contains eight old lime trees, with a greatest recorded age of 337 years. Each tree's location links to a map.
 
-The program writes the list of trees to a CSV file as well. With the [command line](/nemo-doc/installation/cli), it is in the directory `results` afterwards:
+When run from the [command line](/nemo-doc/installation/cli), the program also writes the list of trees to `results/old-trees.csv`:
 
 ```bash
 nmo trees.rls
@@ -64,15 +71,15 @@ nmo trees.rls
 
 ## Asking another question
 
-The [parameters](/nemo-doc/guide/modules#parameters) at the top allow us to look for other trees. The number of oaks in Wikidata is Q12004. Since the value is written as in the program, the prefix can be used:
+The [parameters](/nemo-doc/guide/modules#parameters) at the top let us look for other trees. Wikidata's identifier for the oak genus is `Q12004`. Parameter values use the same notation as the program, including prefixes:
 
 ```bash
 nmo trees.rls --overwrite --param genus=wd:Q12004 --param minAge=300
 ```
 
-`--overwrite` replaces the file of the first run.
+`--overwrite` allows Nemo to replace an output file from a previous run.
 
-The output may contain a warning about a malformed row. It means that the answer of the service has a name that is not written correctly. Nemo skips this name, and the other results are not affected.
+If the query service returns a malformed row, Nemo reports a warning and skips that row. The remaining rows can still contribute to the result.
 
 ## Where to go from here
 

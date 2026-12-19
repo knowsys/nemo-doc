@@ -5,7 +5,7 @@ description: Which results a program has, and how facts come from outside the pr
 
 ## `@output`
 
-`@output` names the predicates that are the results of a program:
+`@output` selects the predicates whose facts form the results of a program:
 
 ```nemo
 @output ancestor, shared .
@@ -17,7 +17,7 @@ There can be several `@output` statements. A predicate with an [`@export`](/nemo
 
 **Nemo computes only what the outputs need.** It leaves out rules and imports that no output depends on, and columns of imported files that no rule uses. In a program with many helper predicates, an `@output` can therefore save a lot of time. The facts of the outputs are always complete.
 
-`@output` does not write files. How the results are shown depends on how Nemo is used: the [web application](/nemo-doc/installation/browser) shows a table for each output, and the [command line](/nemo-doc/installation/cli) prints them with the option `--print`.
+`@output` does not write files. How the results are shown depends on how Nemo is used: [Nemo Web](/nemo-doc/installation/browser) shows a table for each output, and the [command line](/nemo-doc/installation/cli) prints them with the option `--print`.
 
 ## `@input`
 
@@ -32,6 +32,6 @@ There are two uses for it:
 - In a [module](/nemo-doc/reference/modules), an input stands for a predicate of the program that uses the module.
 - In an application, the [Python](/nemo-doc/installation/python), [JavaScript](/nemo-doc/installation/wasm) and [Rust](/nemo-doc/installation/rust) interfaces can add facts to the predicate.
 
-The names and [types](/nemo-doc/reference/types) of the arguments are optional, so `@input edge .` is possible. If there are names and types, they have the same effect as in a [`@declare`](/nemo-doc/reference/types#declare), so an input does not get a declaration of its own in addition.
+Argument names and [types](/nemo-doc/reference/types) are optional, as in `@input edge .`. When supplied, they have the same effect as a [`@declare`](/nemo-doc/reference/types#declare). Do not add a separate declaration for the input predicate.
 
-A program with an `@input` can also state facts for this predicate. The command line has no way to pass facts to an input. It runs the program with the facts that are there, and warns about every input.
+A program can also state facts for an `@input` predicate. The command line cannot supply additional facts to an input: it uses the facts already in the program and warns about each input.

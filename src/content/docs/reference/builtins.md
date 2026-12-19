@@ -3,7 +3,7 @@ title: Built-in functions
 description: The functions and operators that Nemo programs can compute with.
 ---
 
-Built-in functions compute new values from given ones. A function call can stand wherever a value can stand: in the head of a rule, in a condition, inside another call, and in a fact.
+Built-in functions compute new values from their arguments. A function call can be used wherever a value is allowed: in a rule head, in a condition, inside another call, or in a fact.
 
 ```nemo
 length(?name, STRLEN(?name)) :- person(?name) .
@@ -11,13 +11,13 @@ short(?name) :- person(?name), STRLEN(?name) < 4 .
 initial(UCASE(SUBSTR("alice", 1, 1))) .
 ```
 
-The names of functions are written in capital letters, as in `STRLEN`. Functions that SPARQL spells in another way, such as `isIri`, can be written in either form: `isIri` or `ISIRI`. No other spelling calls a function, so `strlen` is an ordinary name. The name of a function cannot be used for a predicate or for the label of a tuple, unless it is written as an IRI, as in `<SUM>`.
+The names of functions are written in capital letters, as in `STRLEN`. Functions that SPARQL spells in another way, such as `isIri`, can be written in either form: `isIri` or `ISIRI`. No other spelling calls a function, so `strlen` is an ordinary identifier. The name of a function cannot be used for a predicate or for the label of a tuple, unless it is written as an IRI, as in `<SUM>`.
 
 Many functions follow the [functions of SPARQL](https://www.w3.org/TR/sparql11-query/#SparqlOps) with the same name.
 
 ### When a function has no result
 
-A function that gets a value it cannot work on has no result: `STRLEN(42)` and `1 / 0` are undefined. Such an expression is an error if it contains no variables. Otherwise, a rule derives no fact for a match in which one of its expressions is undefined. It still derives the facts of all other matches. Nemo counts these cases and warns about them:
+A function has no result for arguments it cannot process: `STRLEN(42)` and `1 / 0` are undefined. Such an expression is an error if it contains no variables. Otherwise, a rule derives no fact for a [match](/nemo-doc/reference/rules#the-form-of-a-rule) in which an expression is undefined. Other matches are unaffected. Nemo counts these cases and warns about them:
 
 ```txt wrap
 [N2503] Warning: dropped 1 derivation of `length`: an argument has the wrong type
@@ -30,14 +30,14 @@ In the tables below, *number* is an integer, a decimal, a double or a float, and
 | Operator | Meaning |
 |---|---|
 | `x + y`, `x - y`, `x * y` | Sum, difference and product. Also `SUM(x, …)` and `PRODUCT(x, …)` for any number of arguments. |
-| `x / y` | Quotient. Two integers divide exactly: `7 / 2` is `3.5`, and `8 / 2` is `4`. |
+| `x / y` | Quotient. Dividing integers can produce a decimal: `7 / 2` is `3.5`, and `8 / 2` is `4`. |
 | `-x` | The number with its sign changed. Also `INVERTSIGN(x)`. |
 | `x = y`, `x != y` | Whether two values are the same value, or different ones. |
 | `x == y`, `x !== y` | Whether two values are equal, or unequal, where numbers of different kinds are compared by their size: `1 == 1.0d` is true, `1 = 1.0d` is not. |
 | `x < y`, `x <= y`, `x > y`, `x >= y` | The order of numbers, strings without a language tag, booleans, dates, times, durations and tuples. |
 | `t[i]` | The part of a tuple at position `i`, or of a map under the key `i`. Also `GET(t, i)`. |
 
-Parts in square brackets are read first, then come the minus sign, `*` and `/`, `+` and `-`, and last the comparisons. Operators of one level group from the left, so `10 - 4 - 3` is `3`. Parentheses change the order.
+The order of evaluation is: access with square brackets, unary minus (`-x`), multiplication and division, addition and subtraction, then comparisons. Operators at the same level group from the left, so `10 - 4 - 3` is `3`. Parentheses change this order.
 
 Every operator can also be written as a function: `SUBTRACTION`, `DIVISION`, `EQUALITY` (`=`), `UNEQUALITY` (`!=`), `VALUEEQUALITY` (`==`), `VALUEUNEQUALITY` (`!==`), `NUMLESS`, `NUMLESSEQ`, `NUMGREATER` and `NUMGREATEREQ`.
 
@@ -64,7 +64,7 @@ The arithmetic operators also work on [dates and durations](#dates-times-and-dur
 | `SIN(x)`, `COS(x)`, `TAN(x)` | Sine, cosine and tangent of an angle in radians |
 | `BITAND(x, …)`, `BITOR(x, …)`, `BITXOR(x, …)` | The bitwise *and*, *or* and *exclusive or* of integers |
 | `BITSHL(x, n)`, `BITSHR(x, n)` | The integer `x`, shifted by `n` bits to the left, or to the right while keeping its sign |
-| `LUKA(x, …)` | The Łukasiewicz t-norm: the sum of the arguments minus one less than their number, but at least 0 |
+| `LUKA(x, …)` | The Łukasiewicz t-norm: add the arguments, subtract one less than the number of arguments, and use 0 if the result is negative |
 
 `ROUND`, `CEIL` and `FLOOR` give an integer for a decimal, and a double or a float for a double or a float.
 
@@ -75,7 +75,7 @@ The arithmetic operators also work on [dates and durations](#dates-times-and-dur
 | `STRLEN(s)` | The number of characters |
 | `UCASE(s)`, `LCASE(s)` | The string in upper case, or in lower case |
 | `CONCAT(s, …)` | The strings, joined end to end |
-| `SUBSTR(s, i)`, `SUBSTR(s, i, n)` | The part of the string from position `i` on, to its end or of length `n`. The first character has position 1. |
+| `SUBSTR(s, i)`, `SUBSTR(s, i, n)` | The substring starting at position `i`, either to the end or for `n` characters. The first character has position 1. |
 | `STRBEFORE(s, t)`, `STRAFTER(s, t)` | The part of `s` before, or after, the first place where `t` occurs, or `""` if it does not occur |
 | `STRTRIM(s)`, `STRTRIMSTART(s)`, `STRTRIMEND(s)` | The string without whitespace at both ends, at its start, or at its end |
 | `STRREV(s)` | The string in reverse |
@@ -89,7 +89,7 @@ The arithmetic operators also work on [dates and durations](#dates-times-and-dur
 
 ### Format strings
 
-A string with an `f` in front of it can contain expressions between braces. Each of them is replaced by its value, written as `STR` writes it:
+A *format string* starts with `f` and can contain expressions in braces. Each expression is replaced by its value, converted to a string by `STR`:
 
 ```nemo
 card(f"{?name} is {2026 - ?year} years old") :- person(?name, ?year) .
@@ -119,7 +119,7 @@ german(REPLACE("2024-03-15", "(\d+)-(\d+)-(\d+)", "$3.$2.$1")) .
 |---|---|
 | `LANG(s)` | The language tag of a string such as `"Tee"@de`, or `""` for other strings, numbers, booleans and dates |
 | `STRLANG(s, tag)` | The string with a language tag |
-| `langMatches(tag, range)` | Whether a tag belongs to a language: `"en"` matches `en` and `en-GB`, and `"*"` matches every tag |
+| `langMatches(tag, range)` | Whether a language tag matches a range: the range `"en"` matches `en` and `en-GB`, and `"*"` matches every tag |
 
 Functions that change a string, such as `UCASE` and `SUBSTR`, keep its language tag. `CONCAT` keeps a tag that all its arguments have. In functions that take two strings, such as `CONTAINS`, the second string has no tag or the tag of the first one; otherwise the result is undefined.
 
@@ -162,23 +162,23 @@ reminder(?trip, ?first - "P1M"^^xsd:yearMonthDuration) :-
 
 | Function | Result |
 |---|---|
-| `STR(x)` | The text of a value: an IRI without its brackets, a number as its digits, a string without its language tag. It is undefined for nulls, tuples and maps. |
+| `STR(x)` | A string representing the value: an IRI without its brackets, a number as its digits, a string without its language tag. It is undefined for nulls, tuples and maps. |
 | `fullStr(x)` | The value as it is written in a program, with quotes, brackets and markers: `fullStr("a")` is the string `"\"a\""` |
 | `INT(x)` | An integer, from a number without its fraction, a boolean, or a string such as `"42"` or `"0x2A"` |
 | `DOUBLE(x)`, `FLOAT(x)` | A double or a float, from a number, a boolean or a string |
-| `IRI(s)` | The IRI with the given text |
-| `DATETIME(x)` | A dateTime, from a string, or from a date, whose beginning it is |
+| `IRI(s)` | The constant (IRI) represented by the string `s` |
+| `DATETIME(x)` | A dateTime parsed from a string, or the start of a given date |
 | `DATE(x)`, `TIME(x)` | A date or a time, from a string, or from a dateTime that contains it |
 | `DURATION(x)`, `DAYTIMEDURATION(x)`, `YEARMONTHDURATION(x)` | A duration, from a string, or the matching part of another duration |
-| `STRDT(s, type)` | The value with the given text and datatype: `STRDT("2024-03-01", xsd:date)` is a date |
+| `STRDT(s, type)` | The value represented by the string `s` with the given datatype: `STRDT("2024-03-01", xsd:date)` is a date |
 
-A string that does not describe a value of the wanted kind has no result. This makes the conversions useful as filters: `INT("many")` is undefined, so a rule that uses it skips this value.
+A conversion has no result if its input cannot represent a value of the requested kind. This makes conversions useful as filters: if `?x` is `"many"`, `INT(?x)` is undefined and the rule skips that match.
 
 ## Testing the kind of a value
 
 | Function | True for |
 |---|---|
-| `isIri(x)` | IRIs, including plain names such as `alice` |
+| `isIri(x)` | Constants (IRIs), including plain constants such as `alice` |
 | `isString(x)` | Strings without a language tag |
 | `isLangString(x)` | Strings with a language tag |
 | `isNumeric(x)` | Numbers of any kind |
@@ -192,7 +192,7 @@ A string that does not describe a value of the wanted kind has no result. This m
 | `isTuple(x)`, `isMap(x)` | Tuples; maps |
 | `isType(x, type)` | Values of the given [type](/nemo-doc/reference/types#testing-a-value) |
 
-`DATATYPE(x)` gives the datatype of a literal as an IRI, such as `xsd:integer`. It is undefined for IRIs, nulls, tuples and maps.
+`DATATYPE(x)` gives the datatype of a literal, such as a string, number or date, as an IRI. For example, an integer has datatype `xsd:integer`. It is undefined for IRIs, nulls, tuples and maps.
 
 `asType(x, type)` gives the value itself under another type name. See [Declarations and types](/nemo-doc/reference/types#type-names).
 
@@ -216,7 +216,7 @@ In a rule body, conditions that are separated by commas must all hold, and `not`
 | `LENGTH(t)` | The number of parts |
 | `LABEL(t)` | The label, or `""` if there is none |
 | `APPEND(t, x)` | The tuple with `x` as an additional last part |
-| `SUBTUPLE(t, i)`, `SUBTUPLE(t, i, n)` | The parts of a tuple from position `i` on, to its end or `n` of them. It is undefined if there are fewer. |
+| `SUBTUPLE(t, i)`, `SUBTUPLE(t, i, n)` | The parts starting at position `i`, either to the end or for `n` parts. It is undefined if the requested part extends beyond the tuple. |
 | `KEYS(m)` | The keys of a map, as a tuple |
 | `HASKEY(m, k)` | Whether a map has the key `k` |
 
@@ -230,4 +230,4 @@ See [Tuples and maps](/nemo-doc/reference/structures) for how these values are w
 | `UUID()` | A new IRI of the form `urn:uuid:…` |
 | `STRUUID()` | A new UUID as a string |
 
-These functions give another value for every fact that a rule derives, and other values in every run.
+These functions are evaluated separately for each fact a rule derives, and their results can differ between runs.

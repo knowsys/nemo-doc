@@ -12,7 +12,7 @@ The following program finds a person's ancestors up to a chosen number of genera
 
 <Example name="guide/parameters" />
 
-A parameter name starts with `$` and represents the same value wherever it appears. The first two lines declare the parameters and set their default values. You can change these values in one place without editing the rules. The annotation `: int` requires `$generations` to be a whole number.
+A parameter name starts with `$` and represents the same value wherever it appears. The first two lines declare the parameters and set their *default values*, which Nemo uses unless you supply different ones. You can change these values in one place without editing the rules. The annotation `: int` requires `$generations` to be a whole number.
 
 If the program is saved as `ancestors.rls`, you can override the defaults on the command line:
 
@@ -35,7 +35,7 @@ The `@module ancestry` block defines a module with one input and one output:
 
 Each `@use` creates a separate copy of the module. The first uses `mother` as its `parent` input; the second uses `father`. The name after `as` identifies the copy. You can refer to its output predicates using this name, as in `mothers::ancestor`.
 
-The module's other predicates are private to each copy. They remain separate from predicates with the same names elsewhere in the program, so you can use the module without worrying about name conflicts.
+The module's other predicates are private to each copy: the surrounding program cannot refer to them. They also remain separate from predicates with the same names elsewhere in the program, avoiding name conflicts.
 
 ## Modules in files
 

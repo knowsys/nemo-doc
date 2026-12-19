@@ -4,18 +4,16 @@ description: What Nemo is, and what it is good for.
 ---
 import Example from '@components/Example.astro';
 
-Nemo is a rule engine. 
-You describe what you know as *facts*, 
-and how new knowledge follows from it as *rules*.
-From this, Nemo computes everything that follows. 
-Its language is based on [Datalog](https://en.wikipedia.org/wiki/Datalog), 
-a logical language that is easy to learn yet powerful enough for demanding analyses.
+Nemo is a rule engine for deriving new knowledge from data.
+You describe what you know as *facts* and write *rules* that express what follows from them.
+Its language is based on [Datalog](https://en.wikipedia.org/wiki/Datalog),
+a declarative logic programming language for querying and reasoning about data.
 
 This program finds the ancestors that Alice and Finley have in common:
 
 <Example name="guide/family" />
 
-The [guide](/nemo-doc/guide/facts-and-rules) explains this program, and then introduces the rest of the language step by step.
+The [guide](/nemo-doc/guide/facts-and-rules) explains this program and introduces the rest of the language step by step.
 
 These pages describe Nemo 0.12.0. Nemo is free software, developed by the [Knowledge-Based Systems group](https://kbs.inf.tu-dresden.de/) at TU Dresden. 
 The source code is on [GitHub](https://github.com/knowsys/nemo), 

@@ -3,11 +3,11 @@ title: Rust
 description: Using Nemo as a Rust library.
 ---
 
-Nemo is written in Rust, and the crate `nemo` contains the language and the engine.
+The Rust crate `nemo` provides the rule engine and support for parsing and checking Nemo programs.
 
 ## Installation
 
-Add the crate to the file `Cargo.toml` of your project:
+Add the crate to your project's `Cargo.toml`:
 
 ```toml
 [dependencies]
@@ -49,16 +49,16 @@ fn main() {
 
 - `set_program_text` parses and checks a program. If it has errors, it returns all of them.
 - `reason` reads the imports and applies the rules.
-- `rows` returns the facts of a predicate. The `Display` form of a value is its notation in a Nemo program, and `as_ref` gives a view of it that can be matched.
+- `rows` returns the facts of a predicate. Formatting a value with `Display` produces its Nemo notation. Use `as_ref` to inspect its representation with pattern matching.
 
 `add_rows` adds facts to a predicate that the program declares with [`@input`](/nemo-doc/reference/inputs-outputs#input).
 
 ## More information
 
-The documentation of the crate describes all types and methods. This command builds and opens it in a copy of the [repository](https://github.com/knowsys/nemo):
+The crate documentation describes its types and methods. To build and open it, run this command from a local copy of the [repository](https://github.com/knowsys/nemo):
 
 ```bash
 cargo doc -p nemo --no-deps --open
 ```
 
-The directory [nemo/examples](https://github.com/knowsys/nemo/tree/main/nemo/examples) has programs that show one topic each, such as parameters, modules, remote data and explanations.
+The [nemo/examples](https://github.com/knowsys/nemo/tree/main/nemo/examples) directory contains programs covering individual topics, such as parameters, modules, remote data and explanations.

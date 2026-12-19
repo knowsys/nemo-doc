@@ -3,11 +3,11 @@ title: Datatypes
 description: The kinds of values in Nemo, and how they are written.
 ---
 
-Every value in Nemo says what kind of value it is. One argument of a predicate can hold values of different kinds in different facts, unless a [declaration](/nemo-doc/reference/types) restricts it. Nemo's values follow the [data model of RDF](https://www.w3.org/TR/rdf11-concepts/), so data can be exchanged with RDF and SPARQL sources without loss.
+Every value in Nemo has a type that identifies its kind. The same argument of a predicate can hold different kinds of values in different facts, unless a [declaration](/nemo-doc/reference/types) restricts it. Nemo's values follow the [data model of RDF](https://www.w3.org/TR/rdf11-concepts/), so data can be exchanged with [RDF and SPARQL](/nemo-doc/guide/linked-data) sources without loss.
 
 | Kind | Examples | Type |
 |---|---|---|
-| Name (IRI) | `alice`, `<https://example.org/alice>`, `ex:alice` | `iri` |
+| Constant (IRI) | `alice`, `<https://example.org/alice>`, `ex:alice` | `iri` |
 | String | `"Alice Lee"` | `string` |
 | String with a language tag | `"Dresden"@de` | `langstring` |
 | Integer | `42`, `-7`, `0x2A` | `int` |
@@ -19,13 +19,13 @@ Every value in Nemo says what kind of value it is. One argument of a predicate c
 | Tuple | `(2, 3)`, `point(2, 3)` | `tuple` |
 | Map | `{name: "Emma", year: 1815}` | `map` |
 | Null | `_:1` | `null` |
-| Literal of another datatype | `"5cm"^^<https://example.org/length>` | |
+| [Typed literal](#other-datatypes) of another datatype | `"5cm"^^<https://example.org/length>` | |
 
-The last column gives the name of the type in [declarations](/nemo-doc/reference/types). Names are described under [Programs and names](/nemo-doc/reference/programs#names), tuples and maps have [their own page](/nemo-doc/reference/structures).
+The last column gives the type used in [declarations](/nemo-doc/reference/types). See [Program syntax](/nemo-doc/reference/programs#constants) for how constants are written, and [Tuples and maps](/nemo-doc/reference/structures) for values that contain other values. The `xsd:` prefix used for dates and other datatypes is declared in the [date examples](#dates-times-and-durations) below.
 
 ## Strings
 
-A string stands in double quotes and can contain any Unicode character. A string in single quotes `'…'` does not exist.
+A *string* is a sequence of Unicode characters, written in double quotes. Single quotes `'…'` cannot be used to write strings.
 
 A string between `"""` and `"""` can span several lines and contain quotes:
 
@@ -39,7 +39,7 @@ A backslash starts an escape sequence: `\"` is a quote, `\\` a backslash, `\n` a
 
 An `f` in front of a string makes it a [format string](/nemo-doc/reference/builtins#format-strings), as in `f"{?name}, born in {?year}"`.
 
-A **language tag** after a string says what language it is in, as in `"tea"@en` and `"Tee"@de`. A string with a tag is another value than the same string without it. Tags are compared without regard to upper and lower case, and Nemo writes them in lower case.
+A **language tag** after a string identifies its language, as in `"tea"@en` and `"Tee"@de`. A string with a tag is a different value from the same string without it. Tags are compared without regard to upper and lower case, and Nemo writes them in lower case.
 
 ## Numbers
 
@@ -95,18 +95,18 @@ A time and a dateTime can end with a time zone: `Z` for UTC, or an offset such a
 
 ## Other datatypes
 
-Any value can be written in the long form `"text"^^datatype`, as in RDF. If Nemo knows the datatype, the long and the short form are the same value: `"42"^^xsd:integer` is `42`, and `"hello"^^xsd:string` is `"hello"`. This also holds for the smaller integer types of XML Schema, so `"42"^^xsd:byte` is `42`. A text that does not fit its datatype is an error, such as `"300"^^xsd:byte`.
+A *typed literal* has the form `"text"^^datatype`, as in RDF. If Nemo knows the datatype, the long and the short form are the same value: `"42"^^xsd:integer` is `42`, and `"hello"^^xsd:string` is `"hello"`. This also holds for the smaller integer types of XML Schema, so `"42"^^xsd:byte` is `42`. Text that does not match its datatype is an error, such as `"300"^^xsd:byte`.
 
-Nemo keeps a value of any other datatype as it is written. [`DATATYPE`](/nemo-doc/reference/builtins#testing-the-kind-of-a-value) gives its datatype, and `STR` its text.
+Nemo keeps a value of any other datatype as it is written. [`DATATYPE`](/nemo-doc/reference/builtins#testing-the-kind-of-a-value) returns its datatype, and `STR` returns its string representation.
 
 Nemo always writes a value in one standard form. A number that was read as `042` or `10.50` is written as `42` or `10.5`.
 
 ## Nulls
 
-A *null* stands for something that exists, but that has no name. Nulls come from three sources:
+A *null* represents something that exists but is not identified by a constant. Nulls come from three sources:
 
 - [Existential variables](/nemo-doc/reference/rules#existential-variables) create them.
-- An import reads a blank node of an RDF file as a null, and also an empty cell of a CSV file if the [column format](/nemo-doc/reference/imports#column-formats) allows it.
+- An import reads an RDF blank node (an unnamed resource) as a null, and also an empty cell of a CSV file if the [column format](/nemo-doc/reference/imports#column-formats) allows it.
 - A program can write them as `_:label`, as in `knows(alice, _:someone) .` The same label stands for the same null everywhere in the program.
 
 Nulls work in rules like all other values. Two nulls are equal only if they are the same null. `isNull` tests for them.

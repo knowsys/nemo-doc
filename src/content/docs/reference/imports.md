@@ -14,7 +14,7 @@ An import reads the facts of a predicate from a file or from the web:
 
 The name after `from` is the format of the data. The options between the braces say where the data is and how to read it.
 
-A predicate can have several imports, and facts and rules of its own as well. It then has the facts of all of them. Only an [`@input`](/nemo-doc/reference/inputs-outputs#input) cannot be imported.
+A predicate can combine facts from several imports with facts and rules written in the program. A predicate declared as an [`@input`](/nemo-doc/reference/inputs-outputs#input) cannot also have an import.
 
 ## Formats
 
@@ -58,13 +58,15 @@ The values of options can contain [global parameters](/nemo-doc/reference/parame
 @import sale from csv { resource: f"sales-{$year}.csv.gz" } .
 ```
 
-Variables that are assigned after the options can be used in them as well:
+Variables used in option values can also be assigned after the closing brace. These assignments follow a comma:
 
 ```nemo
 @import sale from csv {
     resource: f"sales-{?year}.csv"
 }, ?year = 2026 .
 ```
+
+Here, `?year` is set before the file is read, so the resource is `sales-2026.csv`. A [`where` clause](#conditions) filters imported rows instead; it does not supply variables for option values.
 
 ## Column formats
 
@@ -79,9 +81,9 @@ The option `format` lists one format for each column. A single column needs no p
 
 | Format | Reads |
 |---|---|
-| `any` | A value as it is written in a Nemo program: `alice` is a name, `42` an integer, `"text"` with its quotes a string, and `_:1` a null. Other text is read as an IRI if it can be one, so web addresses need no brackets. The prefixes and the base of the program do not apply. This is the default. |
+| `any` | A value as it is written in a Nemo program: `alice` is a constant, `42` an integer, `"text"` with its quotes a string, and `_:1` a null. Other text is read as an IRI if it can be one, so web addresses need no brackets. The prefixes and the base of the program do not apply. This is the default. |
 | `string` | Every cell, as a string |
-| `iri` | Every cell that can be an IRI, as a name |
+| `iri` | Every cell that can be an IRI, as a constant |
 | `int`, `decimal`, `double`, `float` | Numbers of this kind |
 | `number` | A number, as an integer, a decimal or a double, depending on how it is written |
 | `bool` | `true`, `false`, `1` and `0` |
@@ -92,7 +94,7 @@ The option `format` lists one format for each column. A single column needs no p
 | `json` | A JSON value as it is. Only for `json` and `jsonl`. |
 | `skip` | Nothing. The column is left out, so the predicate has one argument fewer. |
 
-In RDF and SPARQL data, every value says what it is. These imports only allow `any`, which keeps a column, and `skip`, which leaves it out.
+RDF and SPARQL data already identify the type of each value. These imports allow only `any`, which keeps a column, and `skip`, which leaves it out.
 
 **Rows that do not fit.** If a cell does not fit its format, or if a row has too few or too many cells, Nemo skips the whole row. It counts these rows and says where the first one is:
 
@@ -101,7 +103,7 @@ In RDF and SPARQL data, every value says what it is. These imports only allow `a
 Note: the first one is on line 7
 ```
 
-**Missing values.** An empty cell, and `null` in JSON, is a missing value. A row with a missing value is skipped, with a warning, unless its format ends in a question mark. A format such as `int?` reads the missing value as a new [null](/nemo-doc/reference/datatypes#nulls), and `isNull` tests for it. An empty cell in a `string` column is the empty string, and no missing value. In JSON, the formats `any` and `json` read a missing value as a null also without the question mark.
+**Missing values.** An empty cell or JSON `null` usually represents a missing value. Nemo skips the row with a warning unless the column format ends in a question mark. A format such as `int?` reads the missing value as a new [null](/nemo-doc/reference/datatypes#nulls), which can be tested with `isNull`. There are two exceptions: an empty cell in a `string` column is an empty string, and JSON imports with `any` or `json` read missing values as nulls even without the question mark.
 
 :::note
 With the default format `any`, a cell with spaces such as `Alice Lee` is not a value, so its row is skipped. Use `string` for columns with text.
@@ -123,7 +125,7 @@ In JSON, the names are the keys of the records, and in Parquet, the names of the
 
 ## Conditions
 
-An import can name its columns by variables after the predicate, and keep only the rows that fulfil the conditions after `where`:
+An import can assign variables to its columns after the predicate name, then keep only rows that satisfy the conditions after `where`:
 
 ```nemo
 @import adult(?name, ?age) from csv {
@@ -132,7 +134,7 @@ An import can name its columns by variables after the predicate, and keep only t
 } where ?age >= 18 .
 ```
 
-There has to be one variable for each column of the data, also for columns with the format `skip`. The conditions can use all [functions](/nemo-doc/reference/builtins), and the variables of all columns that are not skipped.
+There must be one variable for each data column, including columns with the format `skip`. The conditions can use all [functions](/nemo-doc/reference/builtins) and the variables of columns that are not skipped.
 
 Conditions in rules often have the same effect: Nemo leaves out rows while it reads them if no rule can use them. A condition in the import is useful for an imported predicate that is itself an output, or that has a [declaration](/nemo-doc/reference/types#imports).
 
@@ -153,13 +155,13 @@ A `json` document contains an array of records, either at the top or at the plac
 | `{"city": "Dresden"}` | A map whose keys are strings, `{"city": "Dresden"}` |
 | `null`, or a key that the record does not have | A new null |
 
-These readings apply to the formats `any` and `json`. The other formats read the text of a string, a number or a boolean like a cell of a CSV file, so `decimal` reads both `19.99` and `"19.99"` as an exact number.
+These conversions apply to the formats `any` and `json`. Other formats read the text of a string, number or boolean as they would a CSV cell. For example, `decimal` reads both `19.99` and `"19.99"` as an exact number.
 
 With `any`, objects with a key that starts with `@` stand for values that JSON does not have, such as `{"@iri": "https://example.org/alice"}`. Exports write them in the same way. The format `json` gives these objects no special meaning.
 
 ## RDF
 
-Each triple becomes a fact with the arguments subject, predicate and object. A quad has its graph as an additional first argument. The IRI `<tag:nemo:defaultgraph>` stands for the default graph.
+[RDF](/nemo-doc/guide/linked-data) describes relationships as triples of subject, predicate and object. Each triple becomes a fact with these three arguments. A quad adds a graph name as the first argument. The IRI `<tag:nemo:defaultgraph>` stands for the default graph.
 
 ```nemo
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
@@ -168,7 +170,7 @@ Each triple becomes a fact with the arguments subject, predicate and object. A q
 name(?who, ?name) :- triple(?who, foaf:name, ?name) .
 ```
 
-Blank nodes become [nulls](/nemo-doc/reference/datatypes#nulls). The same label stands for the same null in the whole file, and for another null in every other file.
+Blank nodes, which represent unnamed resources in RDF, become [nulls](/nemo-doc/reference/datatypes#nulls). The same label identifies the same null throughout one file. The same label in another file identifies a different null.
 
 A file with relative IRIs needs the option `base`. Without it, the triples with relative IRIs are skipped with a warning.
 
@@ -205,13 +207,13 @@ found(?country, ?capital) :-
 The results are the same as if all data had been fetched. These cases need attention:
 
 - If the imported predicate is an output, or if a rule uses it without any restriction, the whole result is fetched.
-- Queries with `LIMIT`, `OFFSET`, `SAMPLE` or random functions are always sent as they are. They cannot be combined with atoms after `where`.
+- Queries with `LIMIT`, `OFFSET`, `SAMPLE` or random functions are always sent as written. They cannot be combined with [atoms](/nemo-doc/reference/rules#atoms) after `where`.
 - The service compares the values, and it may see numbers of two kinds as different where Nemo does not.
 - A service cannot be asked about a blank node. Nemo warns if this makes the result incomplete.
 
 ### Binding an import to a predicate
 
-Atoms after `where` state explicitly which values to ask for. The variables stand for the arguments:
+Atoms after `where` explicitly select the values to query. The variables after the imported predicate's name correspond to its arguments:
 
 ```nemo
 @import influence(?person, ?other) from sparql {

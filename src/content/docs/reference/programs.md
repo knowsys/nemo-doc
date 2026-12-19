@@ -1,9 +1,9 @@
 ---
-title: Programs and names
-description: What a Nemo program consists of, and how names, variables and prefixes are written.
+title: Program syntax
+description: What a Nemo program consists of, and how constants, variables and prefixes are written.
 ---
 
-A Nemo program is a text file, usually with the extension `.rls`. It is a sequence of statements. Every statement ends with a full stop `.`, except a `@module` block, which ends with its closing brace. Spaces and line breaks between the parts of a statement have no meaning. The order of the statements has no meaning either.
+A Nemo program is a text file, usually with the extension `.rls`. It consists of statements. Every statement ends with a full stop `.`, except an `@module` block, which ends with its closing brace. Spaces and line breaks between the parts of a statement do not affect its meaning. Facts and rules can appear in any order; [module uses](/nemo-doc/reference/modules#use) have an ordering requirement when one depends on another.
 
 ## Statements
 
@@ -21,25 +21,27 @@ A Nemo program is a text file, usually with the extension `.rls`. It is a sequen
 | [`@prefix`](#prefixes), [`@base`](#base) | `@prefix ex: <https://example.org/> .` |
 | [`@module`](/nemo-doc/reference/modules), [`@use`](/nemo-doc/reference/modules#use) | `@use closure { edge: parent } as family .` |
 
-[Comments and attributes](/nemo-doc/reference/attributes) can accompany the statements. The names `@define` and `@extern` are reserved: Nemo ignores statements that begin with them, and warns about them.
+[Comments and attributes](/nemo-doc/reference/attributes) can accompany the statements.
 
-## Names
+<span id="names"></span>
 
-A name refers to a thing, such as a person or a town, or to a predicate. All names in Nemo are [IRIs](https://en.wikipedia.org/wiki/Internationalized_Resource_Identifier). There are three ways to write them:
+## Constants
 
-- **Plain names**, such as `alice` or `has-parent`. They start with a letter or `_`, and continue with letters, digits, `_`, `%` and `-`. Letters are not limited to the Latin alphabet, so `café` and `東京` are names. A `-` can only stand between two other characters.
+A *constant* identifies something, such as a person or a town. Constants in Nemo are [Internationalized Resource Identifiers (IRIs)](https://en.wikipedia.org/wiki/Internationalized_Resource_Identifier). Predicate names use the same IRI syntax. There are three ways to write a constant:
+
+- **Plain constants**, such as `alice` or `has-parent`. They start with a letter or `_`, and continue with letters, digits, `_`, `%` and `-`. Letters are not limited to the Latin alphabet, so `café` and `東京` are constants. A `-` can only stand between two other characters.
 - **IRIs**, such as `<https://example.org/alice>`, between `<` and `>`.
-- **Prefixed names**, such as `ex:alice`, where the prefix stands for the start of an IRI.
+- **Prefixed constants**, such as `ex:alice`, where the prefix stands for the start of an IRI.
 
-A plain name is a short way to write a relative IRI: `alice` and `<alice>` are the same name. Upper and lower case letters are different, so `alice` and `Alice` are two names.
+A plain constant is a short way to write a relative IRI: `alice` and `<alice>` are the same constant. Upper and lower case letters are different, so `alice` and `Alice` are two constants.
 
 :::caution
-A name is not a string. `alice` is a name, and `"alice"` is a string. A rule that asks for one of them does not find the other. `STR(alice)` gives the string, and `IRI("alice")` the name.
+A constant is distinct from a string. `alice` is a constant, and `"alice"` is a string. A rule that matches one does not match the other. `STR(alice)` gives the string, and `IRI("alice")` the constant.
 :::
 
 ### Prefixes
 
-`@prefix` declares a prefix. A prefixed name is the IRI of the prefix followed by the rest of the name:
+`@prefix` declares a prefix. A prefixed constant combines the prefix's IRI with the part after the colon:
 
 ```nemo
 @prefix wd: <http://www.wikidata.org/entity/> .
@@ -49,11 +51,11 @@ city(wd:Q1731) .
 city(<http://www.wikidata.org/entity/Q1731>) .
 ```
 
-The part after the colon can also start with a digit and contain dots, as in `ex:42` and `ex:v1.2`. Nothing may stand between the colon and this part. The prefix can be empty, as in `@prefix : <https://example.org/> .` for names such as `:alice`.
+The part after the colon can also start with a digit and contain dots, as in `ex:42` and `ex:v1.2`. There must be no space after the colon. The prefix can be empty, as in `@prefix : <https://example.org/> .` for constants such as `:alice`.
 
 ### Base
 
-`@base` declares an IRI that is put in front of all plain names of the program, those of things as well as those of predicates:
+`@base` declares an IRI that is prepended to all plain constants and plain predicate names in the program:
 
 ```nemo
 @base <https://example.org/> .
@@ -61,7 +63,7 @@ The part after the colon can also start with a digit and contain dots, as in `ex
 animal(dog, <cat>) .
 ```
 
-Here, `animal` and `dog` stand for `<https://example.org/animal>` and `<https://example.org/dog>`. A name between `<` and `>` stays as it is written. The base does not apply to names in imported files. An exported file is named after the predicate by default, so give it a name with the option [`resource`](/nemo-doc/reference/exports#options) if the program has a base.
+Here, `animal` and `dog` stand for `<https://example.org/animal>` and `<https://example.org/dog>`. An IRI between `<` and `>` stays as it is written. The base does not apply to constants in imported files. An exported file is named after the predicate by default, so give it a name with the option [`resource`](/nemo-doc/reference/exports#options) if the program has a base.
 
 ### Reserved names
 
@@ -69,14 +71,14 @@ Here, `animal` and `dog` stand for `<https://example.org/animal>` and `<https://
 - `true` and `false` are the two [booleans](/nemo-doc/reference/datatypes#booleans).
 - `_` is the [anonymous variable](#variables).
 
-Written as an IRI, such a name is an ordinary name again: `<SUM>(1, 2)` is a fact about a predicate with this name.
+Writing a reserved name between `<` and `>` allows it to be used as a constant or predicate name. For example, `<SUM>(1, 2)` is a fact about a predicate named `<SUM>`.
 
 ## Variables
 
 | Form | Meaning |
 |---|---|
 | `?name` | A variable of a rule, which stands for any value. It has the same value everywhere in the rule. Other rules can use the same name for something else. |
-| `_` | The anonymous variable. It stands for any value, and each `_` for its own. |
+| `_` | The anonymous variable. It matches any value independently of every other `_`. |
 | `!name` | An [existential variable](/nemo-doc/reference/rules#existential-variables) in the head of a rule. |
 | `$name` | A [global parameter](/nemo-doc/reference/parameters), which has one value in the whole program. |
 
