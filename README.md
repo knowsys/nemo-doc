@@ -26,6 +26,30 @@ can use the following commands. All commands are run from the root of the projec
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
+## Syntax highlighting
+
+Nemo snippets use the extension's TextMate grammar and the Light Modern and Dark Modern
+themes used by Nemo Web. These assets are checked in, so building the documentation does
+not require another repository or a network connection to fetch highlighting assets.
+
+After updating the extension's grammar or Nemo Web's themes, refresh the corresponding
+assets with:
+
+```bash
+npm run sync:highlighting -- --grammar /path/to/nemo.tmLanguage.json --themes /path/to/themes
+```
+
+Either option can be used on its own. Use the grammar from the current extension source;
+an older packaged extension may lack recently added syntax. The theme directory must
+contain `light_modern.json`, `dark_modern.json` and the files they include. In a Nemo Web
+checkout with dependencies installed, this is
+`node_modules/@codingame/monaco-vscode-theme-defaults-default-extension/resources`.
+The script resolves theme inheritance and writes self-contained JSON files to
+`src/assets/themes`. It also accepts comments and trailing commas in the source files.
+When refreshing the themes, update the source version recorded in
+`src/assets/themes/README.md` and preserve the license notice. Review the asset diff and
+run `npm run build` before committing an update.
+
 ## Example programs
 
 The programs in the guide are files in `src/examples`, so that they can be run as they are shown:

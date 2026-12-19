@@ -4,6 +4,8 @@ import { favicons } from "favicons";
 import tailwind from "@tailwindcss/vite";
 
 import nemoGrammar from "/src/assets/nemo.tmLanguage.json";
+import lightModern from "/src/assets/themes/light-modern.json";
+import darkModern from "/src/assets/themes/dark-modern.json";
 
 async function faviconPlugin(options) {
   const icons = await favicons(
@@ -60,7 +62,9 @@ export default defineConfig({
         "@fontsource/comfortaa/600.css",
       ],
       expressiveCode: {
-        themes: ["github-light", "github-dark"],
+        themes: [lightModern, darkModern],
+        // Preserve the editor themes' token colors instead of adjusting them.
+        minSyntaxHighlightingColorContrast: 0,
         shiki: {
           langs: [{ embeddedLangs: [], ...nemoGrammar, name: "nemo" }],
         },
