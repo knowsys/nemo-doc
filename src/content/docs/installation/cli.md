@@ -111,7 +111,7 @@ The option `--report` controls how much information `nmo` reports about a run:
 | `none` | Only warnings and errors. The same as `-q`. |
 | `summary` | The time, and the number of facts of each output. This is the default. |
 | `auto` | The summary, but nothing if results or explanations are printed |
-| `timing` | Also the times of the parts of the run, and the sizes of all predicates |
+| `timing` | Also the times of the parts of the run, and the input and derived facts of each predicate that Nemo evaluates, including those it adds to the program |
 | `full` | Also the rules that took the most time |
 | `json` | Everything, as a JSON document on the standard output |
 
