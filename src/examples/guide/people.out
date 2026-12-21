@@ -1,0 +1,6 @@
+childOfEiko(cho) .
+childOfEiko(finley) .
+bornBefore1950(daniel) .
+bornBefore1950(eiko) .
+sibling(cho, finley) .
+sibling(finley, cho) .

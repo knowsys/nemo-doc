@@ -1,0 +1,98 @@
+---
+title: Negation
+description: Conditions that hold when a fact is missing.
+---
+import Example from '@components/Example.astro';
+
+Who in our family has no known parents? Who has no known siblings?
+Both questions ask for something that is missing. 
+The rules that we have seen so far cannot answer them,
+since every condition asks for or filters facts that are there.
+To ask whether a fact is missing, we need *negation*.
+
+<Example name="guide/missing" />
+
+## Asking for a missing fact
+
+A `not` in front of an atom *negates* it:
+the condition is true if the atom matches no fact.
+
+```nemo
+unknownParents(?who) :- person(?who, _), not parent(?who, _) .
+```
+
+The `_` means that the second argument can be anything. 
+So the rule finds each person who never appears as the first argument of a `parent` fact.
+
+The first condition `person(?who, _)` is necessary. 
+It says which people the rule is about. 
+`not parent(?who, _)` alone would be true for every value
+that has no recorded parent, including strings and numbers.
+A negated atom does not bind its variables, 
+so without the first condition the rule would 
+not be [safe](/nemo-doc/guide/facts-and-rules#safe-rules), 
+and Nemo rejects it.
+
+`not` also negates a comparison or a function that returns `true` or `false`, as in `not STRENDS(?name, "Tanaka")`.
+
+:::note
+Nemo views a fact as false if it cannot derive it. 
+The result `unknownParents(bob)` 
+does not mean that Bob has no parents. 
+It means that it cannot be deduced from the program. 
+This view on data is called the *closed-world assumption*. 
+:::
+
+## Intermediate steps
+
+To use negation, it is often necessary to define a *helper predicate*: 
+an intermediate result that another rule can use. 
+To find people without known siblings, we first define `sibling`, 
+then ask who has none:
+
+```nemo
+sibling(?a, ?b) :-
+    parent(?a, ?parent), parent(?b, ?parent), ?a != ?b .
+onlyChild(?who) :- parent(?who, _), not sibling(?who, _) .
+```
+
+Nemo computes all `sibling` facts before it applies the second rule. 
+Only then can it know which facts are missing.
+
+## Rules that contradict themselves
+
+Some programs have no such order.
+The following rules classify a person as underage if they are not an adult,
+and as an adult if they are not underage:
+
+```nemo
+person(alice) .
+
+underage(?who) :- person(?who), not adult(?who) .
+adult(?who) :- person(?who), not underage(?who) .
+```
+
+Is Alice an adult? If we begin with the first rule, 
+there is no fact `adult(alice)` yet, so Alice is classified as underage. 
+If we begin with the second rule, she is classified as an adult. 
+The result would depend on the order of the rules. Nemo rejects such a program:
+
+```txt wrap
+[N2105] Error: the program is not stratified
+```
+
+A program is *stratified* if its predicates can be computed in layers, called *strata*. 
+If a rule uses `not p(…)`, the facts of `p` 
+must not depend on that rule's result, either directly or through other rules.
+The program at the top of this page meets this requirement:
+Nemo computes `parent`, then `sibling`, then `onlyChild`.
+
+In our example, 
+the two rules do not provide enough information to decide whether Alice is an adult.
+Using the year of birth, 
+`adult` can be defined without negation, and `underage` can then use it.
+
+## Try it yourself
+
+- Find the people who have no children.
+- In the [first program](/nemo-doc/guide/facts-and-rules), find the closest common ancestors: those that are not an ancestor of another common ancestor. Write a helper predicate first. To see a difference, add a parent of Eiko.

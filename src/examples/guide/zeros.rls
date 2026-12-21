@@ -1,0 +1,5 @@
+person(alice) .   person(bob) .   person(cho) .
+parent(alice, bob) .   parent(alice, cho) .
+
+children(?parent, #count(?child)) :- parent(?child, ?parent) .
+children(?who, 0) :- person(?who), not parent(_, ?who) .

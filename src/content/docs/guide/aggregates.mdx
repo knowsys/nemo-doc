@@ -1,0 +1,87 @@
+---
+title: Aggregates
+description: Counting, adding up, and finding the smallest and the largest value.
+---
+import Example from '@components/Example.astro';
+
+How many children does each person have? Who is the oldest?
+Both questions are about many facts at once:
+all children of one person, or the years of birth of everybody.
+An *aggregate* combines values from a group of facts into one result,
+for example by counting them (`#count`) or by taking the smallest (`#min`).
+All aggregates start with `#`.
+
+<Example name="guide/counting" />
+
+## Counting in groups
+
+```nemo
+children(?parent, #count(?child)) :- parent(?child, ?parent) .
+```
+
+A rule with an aggregate first finds all matches satisfying its conditions, 
+like any other rule.
+Here, these are the five child–parent pairs.
+It then puts the matches into groups.
+The head determines the groups: `?parent` appears outside the aggregate,
+so all matches with the same parent form one group.
+The aggregate `#count(?child)` then counts the children in each group:
+
+| `?parent` | `?child` | `#count(?child)` |
+|---|---|---|
+| bob | alice | 1 |
+| cho | alice | 1 |
+| daniel | cho | 1 |
+| eiko | cho, finley | 2 |
+
+Each group produces one fact.
+In general, variables in the head that appear outside the aggregates determine the groups.
+If there are none, all matches form a single group.
+The rule for `earliest` therefore produces one fact with the smallest year of birth.
+
+## Values that occur twice
+
+A shop sells fruit and vegetables. What is the total price of its items?
+
+<Example name="guide/sums" />
+
+The first rule gives 7 for fruit, although the three prices 2, 2 and 5 add up to 9. An aggregate uses each *distinct* value only once. Apples and dates both cost 2, so the rule adds 2 only once.
+
+To add the price of every item, even when prices repeat, use the keyword `per`:
+
+```nemo
+total(?kind, #sum(?price per ?item)) :- price(?item, ?kind, ?price) .
+```
+
+Read `?price per ?item` as *the price of each item*.
+The aggregate now keeps a separate price for each item,
+so it adds both prices even when they are equal.
+For the example above this means:
+
+| Aggregate | Values that are added | Result |
+|---|---|---|
+| `#sum(?price)` | 2, 5 | 7 |
+| `#sum(?price per ?item)` | 2 for apple, 2 for date, 5 for cherry | 9 |
+
+:::caution
+When computing a sum (`#sum`) or an average (`#avg`), decide whether equal values from different items should count separately. If they should, use `per` to identify the items.
+:::
+
+## Groups that are empty
+
+In the first result, Alice does not appear. 
+There is no match with Alice as a parent, 
+so there is no group for her, and no fact. 
+If you need the count 0, 
+add a rule that uses [negation](/nemo-doc/guide/negation):
+
+<Example name="guide/zeros" />
+
+## Aggregates and recursion
+
+As with negation, Nemo needs the complete group before it can compute an aggregate. A rule cannot aggregate facts that depend on its own result. Nemo rejects such a program with the same message as for negation: `the program is not stratified`.
+
+## Try it yourself
+
+- Count the descendants of each person. You need the rules for `ancestor` from the first chapter.
+- Find the most expensive item of each kind. Compute the highest price first, and then find the item that has it.

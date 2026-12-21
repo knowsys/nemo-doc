@@ -1,0 +1,8 @@
+column("library", 2) .
+column("station", 2) .
+column("market", 4) .
+below("library", (2, 4)) .
+below("station", (2, 6)) .
+below("market", (4, 4)) .
+busFrom(7, "library") .
+busFrom(9, "station") .

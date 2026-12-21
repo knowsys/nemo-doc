@@ -1,0 +1,8 @@
+% tableA and tableB list people, some of them in both:
+tableA("Alice Lee", "Dresden") .    tableA("Bob Lee", "Leipzig") .
+tableB("Bob Lee", "Leipzig") .      tableB("Cho Tanaka", "Leipzig") .
+
+row(!id, ?name, ?town) :- tableA(?name, ?town) .
+row(!id, ?name, ?town) :- tableB(?name, ?town) .
+
+@output row .

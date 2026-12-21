@@ -1,0 +1,64 @@
+---
+title: Existential rules
+description: Rules that say that something exists, without naming it.
+---
+import Example from '@components/Example.astro';
+
+An *existential rule* can state that something exists without naming it.
+For example, we can say that each person has a mother, even if we do not know who she is:
+
+<Example name="guide/mothers" />
+
+## Something exists
+
+```nemo
+mother(?who, !mother) :- person(?who) .
+```
+
+The exclamation mark makes `!mother` an *existential variable*.
+The rule says that each person has a mother.
+If the facts do not already include a mother for that person,
+Nemo creates a placeholder value that stands for her.
+This value is called a *null*, which is displayed as `_:` followed by a number.
+The number is only used to tell different nulls apart.
+
+Look at the result for Alice. 
+Her mother is known, so the rule is already satisfied, and Nemo derives nothing. 
+The mothers of Bob and Cho are unknown, so Nemo creates two nulls.
+
+A null can be used like any other value. Although Cho's mother is unnamed, the rules can still identify her as Alice's grandmother.
+`isNull` checks whether a value is a null.
+
+## Numbering things
+
+Existential rules can also assign identifiers to records.
+Here, two lists of people are combined. Each distinct combination of name and town gets one identifier,
+even if it occurs in both lists:
+
+<Example name="guide/rows" />
+
+For Bob, one rule creates a row with a new null.
+This row already satisfies the other rule, so no second identifier is created.
+
+## Programs that don't finish
+
+It is tempting to add that mothers are people too:
+
+```nemo
+mother(?who, !mother), person(!mother) :- person(?who) .
+```
+
+Bob's unknown mother is then a person who must also have a mother.
+Nemo creates one generation after another, and the program does not finish.
+If you combine existential rules with recursion,
+make sure the rules can eventually stop creating new values.
+
+:::note
+Existential rules are also known as *tuple-generating dependencies*.
+The process of applying these rules and creating nulls where needed is called the *chase*.
+:::
+
+## Try it yourself
+
+- Add `woman(!mother)` to the head of the first rule. Compare the `mother` results with and without the fact `woman(cho)`. Why does Alice receive a new null only when this fact is absent?
+- Add an existential rule stating that each person has a father. Then write rules to derive grandfathers through either parent.

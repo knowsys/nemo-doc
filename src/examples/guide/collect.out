@@ -1,0 +1,6 @@
+items(fruit, (apple, cherry)) .
+items(vegetable, (carrot, leek)) .
+prices(fruit, {apple: 2, cherry: 5}) .
+prices(vegetable, {carrot: 2, leek: 3}) .
+sign(fruit, "apple, cherry") .
+sign(vegetable, "carrot, leek") .

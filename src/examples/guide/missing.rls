@@ -1,0 +1,20 @@
+person(alice, "Alice Lee") .       person(bob, "Bob Lee") .
+person(cho, "Cho Tanaka") .        person(daniel, "Daniel Tanaka") .
+person(eiko, "Eiko Tanaka") .      person(finley, "Finley Reed") .
+
+parent(alice, bob) .    parent(alice, cho) .
+parent(cho, daniel) .   parent(cho, eiko) .
+parent(finley, eiko) .
+
+% The people whose parents are unknown:
+unknownParents(?who) :- person(?who, _), not parent(?who, _) .
+
+% The people without siblings:
+sibling(?a, ?b) :-
+    parent(?a, ?parent), parent(?b, ?parent), ?a != ?b .
+onlyChild(?who) :- parent(?who, _), not sibling(?who, _) .
+
+% A negated condition:
+notATanaka(?who) :- person(?who, ?name), not STRENDS(?name, "Tanaka") .
+
+@output unknownParents, onlyChild, notATanaka .

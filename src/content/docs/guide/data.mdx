@@ -1,0 +1,113 @@
+---
+title: Reading and writing data
+description: Importing CSV and JSON files, and exporting results.
+---
+import Example from '@components/Example.astro';
+
+So far, all facts have been written in the program.
+Larger datasets are usually stored in files or on the web.
+This chapter reads the family data from two comma-separated values (CSV) files,
+then looks at headers, missing values and nested data.
+
+<Example name="guide/import" files={["parents.csv", "people.csv"]} />
+
+## Reading a CSV file
+
+```nemo
+@import parent from csv { resource: "parents.csv" } .
+```
+
+An `@import` directive specifies a predicate, the file format and the data source.
+Each data row becomes a fact,
+and every cell becomes one of its arguments.
+The row `alice,bob` gives the fact `parent(alice, bob)`.
+Rules use these facts like any others.
+
+The resource can also be a web address, 
+such as `"https://example.org/parents.csv"`. 
+Files that are compressed with gzip, such as `parents.csv.gz`, 
+do not need to be unpacked first:
+Nemo decompresses them while reading.
+
+### What the columns contain
+
+A CSV file does not say whether `1992` is a number or a string.
+By default, Nemo reads a cell as if it appeared in a program: 
+`alice` is a constant, and `1992` is an integer.
+This works for `parents.csv`. 
+But the cell `Alice Lee` in the other file is neither 
+a valid constant nor a string enclosed in double quotes.
+So Nemo would skip its row.
+
+The option `format` says how to read each column:
+
+```nemo
+@import person from csv {
+    resource: "people.csv",
+    format: (any, string, int)
+} .
+```
+
+- `any` is the default that reads a cell as if it appeared in a program.
+- `string` reads every cell as a string, without requiring quotes around the value.
+- `int` reads whole numbers. There are also `decimal`, `double`, `date` and others.
+- `skip` leaves a column out. The predicate then has one argument fewer.
+
+In the last row of `people.csv`, the year of birth is `unknown`. This is not a number, so the row does not fit the format. Nemo skips it and reports:
+
+```txt wrap
+[N5509] Warning: skipped 1 malformed row in `people.csv`
+Note: the first one is on line 6
+```
+
+### Headers and missing values
+
+Many files begin with a *header* that names the columns. Some also have empty cells:
+
+<Example name="guide/headers" files={["staff.csv"]} />
+
+The `columns` option selects columns by their names in the header. Nemo reads them in the order listed by the option and leaves out all other columns.
+
+The row for Bea has no phone number. The question mark in `string?` tells Nemo to read the empty cell as a *null*, a value representing something unknown. The result shows it as `_:0`, and the function `isNull` tests for it.
+Without `?`, an empty cell in a `string` column becomes the empty string `""`; in a numeric column, it makes Nemo skip the row.
+
+The second import keeps only rows for the research team. The variables after `researcher` refer to the selected columns, so the condition after `where` can test their values.
+
+## Reading JSON
+
+JSON stores structured data in *objects* with named fields and *arrays* (lists). These can be nested inside one another. The following import reads an array of objects, turning each object into a fact:
+
+<Example name="guide/json" files={["projects.json"]} />
+
+- `path` says where the array is in the document. It is not needed if the whole document is the array.
+- `columns` lists the fields to read from each object.
+- The project *Archive* has no lead. As in a CSV file, `string?` reads the missing value as a null.
+
+Each project's members are also a list.
+Nemo reads this list as a *tuple*: a single value containing a sequence of values.
+The chapter on [tuples and maps](/nemo-doc/guide/structures) explains how to work with them.
+
+## Writing results
+
+An export writes the facts of a predicate to a file:
+
+<Example name="guide/export" />
+
+The options are similar to those of an import. Here, `columns` writes a header with the column names. Without a `resource`, as in `@export person to csv .`, the file takes the predicate's name and the format's extension: `person.csv`.
+
+In Nemo Web, an exported predicate has a button that downloads its file. The [command-line tool](/nemo-doc/installation/cli) writes the files to a directory `results`. For the program above, the file `people.csv` contains:
+
+```txt wrap
+id,name,born
+alice,Alice Lee,1992
+bob,Bob Lee,1960
+```
+
+## Other formats
+
+Nemo also reads and writes tab-separated files, JSON Lines (one JSON record per line), and [Parquet](https://parquet.apache.org/) files. The next chapter introduces [RDF data and SPARQL queries](/nemo-doc/guide/linked-data). See [Import](/nemo-doc/reference/imports) and [Export](/nemo-doc/reference/exports) for all supported formats and options.
+
+## Try it yourself
+
+- Change `unknown` in `people.csv` to a year, and run the program again.
+- Export the result of the JSON example to a CSV file with a header.

@@ -1,0 +1,9 @@
+@input edge(from: any, to: any) .
+@parameter $limit: int = 3 .
+@output within .
+
+hops(?from, ?to, 1) :- edge(?from, ?to) .
+hops(?from, ?to, ?steps + 1) :-
+    hops(?from, ?middle, ?steps), edge(?middle, ?to), ?steps < $limit .
+
+within(?from, ?to) :- hops(?from, ?to, _) .

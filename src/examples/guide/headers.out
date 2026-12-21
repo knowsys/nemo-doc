@@ -1,0 +1,6 @@
+staff("Ada", "research", "4711") .
+staff("Bea", "research", _:0) .
+staff("Carl", "support", "4713") .
+withoutPhone("Bea") .
+researcher("Ada", "research") .
+researcher("Bea", "research") .

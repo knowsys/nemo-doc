@@ -1,0 +1,10 @@
+@prefix fam: <https://example.org/family/> .
+
+fam:alice fam:fullName "Alice Lee" ;     fam:born 1992 ;
+          fam:parent fam:bob, fam:cho .
+fam:bob   fam:fullName "Bob Lee" ;       fam:born 1960 .
+fam:cho   fam:fullName "Cho Tanaka" ;    fam:born 1963 ;
+          fam:parent fam:daniel, fam:eiko .
+fam:eiko  fam:fullName "Eiko Tanaka" ;   fam:parent _:mother .
+
+_:mother  fam:born 1915 .

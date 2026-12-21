@@ -1,0 +1,3 @@
+favourite(alice, "chess") .
+favourite(bob, 7) .
+length(alice, 5) .

@@ -1,0 +1,26 @@
+@type formula = num(int)
+    | plus(formula, formula) | times(formula, formula) .
+@declare formulas(formula) .
+@declare value(of: formula, is: int) .
+
+raw(plus(num(1), times(num(2), num(3)))) .
+raw(plus(num(1), num("two"))) .
+raw(42) .
+
+% Keep the values that are formulas:
+formulas(?f) :- raw(?f), isType(?f, formula) .
+
+% The parts of a formula are formulas too:
+formulas(?a) :- formulas(plus(?a, _)) .
+formulas(?b) :- formulas(plus(_, ?b)) .
+formulas(?a) :- formulas(times(?a, _)) .
+formulas(?b) :- formulas(times(_, ?b)) .
+
+% Compute the value of each formula from the values of its parts:
+value(num(?n), ?n) :- formulas(num(?n)) .
+value(plus(?a, ?b), ?x + ?y) :-
+    formulas(plus(?a, ?b)), value(?a, ?x), value(?b, ?y) .
+value(times(?a, ?b), ?x * ?y) :-
+    formulas(times(?a, ?b)), value(?a, ?x), value(?b, ?y) .
+
+@output value .

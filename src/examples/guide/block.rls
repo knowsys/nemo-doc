@@ -1,0 +1,18 @@
+@module ancestry {
+    @input parent .
+    @output ancestor .
+
+    ancestor(?who, ?parent) :- parent(?who, ?parent) .
+    ancestor(?who, ?far) :- ancestor(?who, ?near), parent(?near, ?far) .
+}
+
+mother(alice, cho) .   mother(cho, eiko) .   mother(eiko, hana) .
+father(alice, bob) .   father(bob, gus) .    father(cho, daniel) .
+
+@use ancestry { parent: mother } as mothers .
+@use ancestry { parent: father } as fathers .
+
+femaleLine(?who) :- mothers::ancestor(alice, ?who) .
+maleLine(?who) :- fathers::ancestor(alice, ?who) .
+
+@output femaleLine, maleLine .

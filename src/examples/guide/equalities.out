@@ -1,0 +1,8 @@
+sameTerm("1", "1") .
+sameTerm(1, 1) .
+sameTerm(1d, 1d) .
+sameNumber("1", "1") .
+sameNumber(1, 1) .
+sameNumber(1, 1d) .
+sameNumber(1d, 1) .
+sameNumber(1d, 1d) .

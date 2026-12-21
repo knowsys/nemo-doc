@@ -1,0 +1,88 @@
+---
+title: "Example: old trees in Dresden"
+description: A complete program that combines a CSV file with data from Wikidata.
+---
+import Example from '@components/Example.astro';
+
+Where in Dresden can you find very old lime trees? 
+The city publishes a list of its trees, 
+but this list does not answer the question directly.
+It contains the scientific name of each species, such as *Tilia cordata*,
+without saying which species are limes.
+Wikidata supplies that information.
+Nemo is a useful tool for combining multiple sources of data.
+
+This example brings together features from the previous chapters, 
+with links back to their explanations.
+
+<Example name="guide/trees" />
+
+## The trees
+
+The [data](https://github.com/knowsys/nemo-examples/tree/main/examples/lime-trees) comes from the [Open Data Portal of Dresden](https://opendata.dresden.de/). Each row describes one tree:
+
+```txt wrap
+<https://www.openstreetmap.org/?mlon=13.85…&mlat=51.00…>,"Tilia platyphyllos",93,16
+```
+
+The import reads the file directly from the web. Its [column formats](/nemo-doc/guide/data#what-the-columns-contain) read the species as a string, and the age and height as whole numbers. The location is a web address pointing to a map, which `any` reads as a constant (IRI).
+
+## The species
+
+Wikidata records how plants are classified. The property P171, *parent taxon*, links a species to its genus (a group of related species), or a variety to its species. We follow these links in the opposite direction, starting from the chosen genus and finding its species and varieties. This uses the same pattern as finding all descendants of a person:
+
+```nemo
+species($genus) .
+species(?child) :-
+    species(?parent), wikidata(?child, wdt:P171, ?parent) .
+```
+
+The import has no `query` option, so each Wikidata triple is available as a fact of the predicate `wikidata`. Nemo [fetches only the facts the rules need](/nemo-doc/guide/linked-data#what-nemo-asks-for): the species and varieties below the groups found so far, and later their labels. We can express these conditions in ordinary Nemo rules without writing a SPARQL query.
+
+## The names
+
+The two sources can be matched by scientific name. In this example, Wikidata provides these names as labels with the language tag `mul`, for *multiple languages*. The following rule selects those labels:
+
+```nemo
+scientificName(?species, STR(?label)) :-
+    species(?species),
+    wikidata(?species, rdfs:label, ?label), LANG(?label) = "mul" .
+```
+
+A label from Wikidata is a string with a language tag, such as `"Tilia cordata"@mul`. The tree data uses the plain string `"Tilia cordata"`, which is a [different value](/nemo-doc/reference/datatypes#strings). `STR` removes the tag so the two can match. Without this conversion, the program would find no matching trees.
+
+## The result
+
+The `oldTree` rule selects trees of the chosen genus whose recorded age is at least `$minAge`:
+
+```nemo
+oldTree(?location, ?name, ?age) :-
+    tree(?location, ?name, ?age, _), ?age >= $minAge,
+    scientificName(_, ?name) .
+```
+
+The last rule [groups](/nemo-doc/guide/aggregates) the trees by species, counts them, and finds the greatest age in each group. The displayed result contains eight old lime trees, with a greatest recorded age of 337 years. Each tree's location links to a map.
+
+When run from the [command line](/nemo-doc/installation/cli), the program also writes the list of trees to `results/old-trees.csv`:
+
+```bash
+nmo trees.rls
+```
+
+## Asking another question
+
+The [parameters](/nemo-doc/guide/modules#parameters) at the top let us look for other trees. Wikidata's identifier for the oak genus is `Q12004`. Parameter values use the same notation as the program, including prefixes:
+
+```bash
+nmo trees.rls --overwrite --param genus=wd:Q12004 --param minAge=300
+```
+
+`--overwrite` allows Nemo to replace an output file from a previous run.
+
+If the query service returns a malformed row, Nemo reports a warning and skips that row. The remaining rows can still contribute to the result.
+
+## Where to go from here
+
+- The [example collection](/nemo-doc/intro/examples) has more programs of this kind, and the examples in [Nemo Web](/nemo-doc/installation/browser) can be opened and changed in the browser.
+- The [language reference](/nemo-doc/reference/programs) describes every feature in detail.
+- Nemo can be used [on the command line](/nemo-doc/installation/cli), [in VS Code](/nemo-doc/installation/vscode), and from [Python](/nemo-doc/installation/python), [JavaScript](/nemo-doc/installation/wasm) and [Rust](/nemo-doc/installation/rust).

@@ -1,10 +1,13 @@
 ---
 title: Ways of using Nemo
+description: Nemo in the browser, on the command line, in an editor, and as a library.
 ---
 
-You can use Nemo in one of the following ways:
-- in the [browser tool](/nemo-doc/installation/browser)
-- by installing it as precompiled binary, as a Nix flake or built from source following [this](/nemo-doc/installation/install) instructions. You can then use it as [Command line executable](/nemo-doc/installation/cli).
-- by embedding [nemo-wasm](/nemo-doc/installation/wasm) in your  browser-based applications
-- through the [Python API](/nemo-doc/installation/python)
-- through the [Rust API](/nemo-doc/installation/rust)
+You can use Nemo in the following ways:
+
+- in the [browser](/nemo-doc/installation/browser) to learn the language, try out ideas, and share programs
+- as a [command-line tool](/nemo-doc/installation/cli) to process large datasets
+- with the [VS Code extension](/nemo-doc/installation/vscode) to write Nemo programs
+- through its programming interfaces for [Rust](/nemo-doc/installation/rust), [Python](/nemo-doc/installation/python), or [JavaScript](/nemo-doc/installation/wasm) to use Nemo in other software
+
+If you are new to Nemo, open [Nemo Web](https://tools.iccl.inf.tu-dresden.de/nemo/) and follow the [guide](/nemo-doc/guide/facts-and-rules). To process files on your computer, [install](/nemo-doc/installation/install) the command-line tool.

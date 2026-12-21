@@ -1,0 +1,95 @@
+---
+title: Conditions and computing
+description: Arithmetic, functions and format strings in rules.
+---
+import Example from '@components/Example.astro';
+
+So far, our rules have only combined values that are already in the facts.
+Often, this is not enough, and we need to compute new values.
+The next program uses birth years to estimate how old each parent was when their child was born.
+
+<Example name="guide/ages" />
+
+## Arithmetic
+
+An *expression* computes a value, for example by subtracting one year from another: `?born - ?parentBorn`.
+Expressions can be used as arguments in facts and rules.
+In the first rule, the subtraction is the third argument of the derived fact:
+
+```nemo
+ageAtBirth(?parent, ?child, ?born - ?parentBorn) :-
+    parent(?child, ?parent),
+    person(?child, _, ?born), person(?parent, _, ?parentBorn) .
+```
+The operators `+`, `*` and `/` add, multiply and divide values.
+Dividing integers returns a decimal, so `7 / 2` is `3.5`.
+
+The second rule needs the age twice: in the result, and in the condition `?age > 30`. It computes the age once and gives it a name:
+
+```nemo
+?age = ?born - ?parentBorn, ?age > 30
+```
+
+The assignment `?age = ?born - ?parentBorn` binds `?age` to the computed value,
+so the rule is still [safe](/nemo-doc/guide/facts-and-rules#safe-rules).
+The variables inside an expression must be bound themselves,
+as `?born` and `?parentBorn` are here.
+A comparison such as `?age > 30` binds nothing, because it only tests a value.
+The exact conditions are listed under [Rules](/nemo-doc/reference/rules#variables-must-have-a-value).
+
+## Functions
+
+A *function* computes a result from its arguments.
+Most function names are written in capital letters.
+`STRBEFORE(?name, " ")`, for example, returns the part of a string before the first space.
+The table shows a few other functions:
+
+| Call | Result |
+|---|---|
+| `STRLEN("Alice")` | `5` |
+| `UCASE("Alice")` | `"ALICE"` |
+| `CONTAINS("Alice Lee", "Lee")` | `true` |
+| `ROUND(2.7)` | `3` |
+| `MAX(3, 8, 5)` | `8` |
+
+You can find a complete list of all functions under [Built-in functions](/nemo-doc/reference/builtins).
+
+## Formatted strings
+
+An `f` before the opening quote marks a *format string*, similar to an [f-string in Python](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals).
+Each expression between braces is replaced by its value:
+
+```nemo
+card(f"{?name}, born in {?year}") :- person(_, ?name, ?year) .
+```
+
+## When a function cannot work
+
+`STRLEN` returns the length of a string. But Bob's favourite is a number:
+
+<Example name="guide/favourites" />
+
+The rule derives a fact for Alice and none for Bob. 
+The program still runs, and Nemo shows a warning:
+
+```txt wrap
+[N2503] Warning: dropped 1 derivation of `length`: an argument has the wrong type
+```
+
+When an expression in a rule has no result for a particular match,
+such as `STRLEN` applied to a number, Nemo skips that match.
+Other matches still produce facts.
+An invalid expression in a fact, or one that contains no variables, is an error instead.
+
+## Programs that go on forever
+
+The ancestor rules from the first chapter stop when they have found every possible connection between the given people. A recursive rule that computes new values can keep producing new facts:
+
+<Example name="guide/counter" />
+
+This program stops because of the condition `?year < 1995`. Without it, Nemo would keep counting. When a recursive rule creates new values, make sure that it eventually stops producing new facts, for example by adding a condition like this one.
+
+## Try it yourself
+
+- Add a rule that finds the parents who were younger than 30 at the birth of a child, with the string `"young"` as a second argument.
+- Compute the initials of each person. `SUBSTR(?text, 1, 1)` gives the first character of a string, and `STRAFTER` is the counterpart of `STRBEFORE`.

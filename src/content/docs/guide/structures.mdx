@@ -1,0 +1,100 @@
+---
+title: Tuples and maps
+description: Values that are made of other values.
+---
+import Example from '@components/Example.astro';
+
+Some things are best described by several values that belong together: 
+a position on a map has several coordinates, 
+and a journey has a list of stops. 
+Nemo can treat such a combination as one value.
+
+## Tuples
+
+A *tuple* is a list of values in parentheses, such as `(2, 3)`.
+The following program describes places in a town.
+The position of each place is a tuple of its column and its row on the town map:
+
+<Example name="guide/tuples" />
+
+The fact `place("library", (2, 3))` has two arguments: the name of the place and its position.
+A tuple in a condition can use variables to match its individual values.
+The first rule reads the column of each position and ignores the row:
+
+```nemo
+column(?name, ?column) :- place(?name, (?column, _)) .
+```
+
+A rule can also build a new tuple in its head.
+The rule for `below` gives the position one row further down:
+
+```nemo
+below(?name, (?column, ?row + 1)) :- place(?name, (?column, ?row)) .
+```
+
+### Labels
+
+A tuple can have a *label*: a constant before the parentheses that says what kind of thing the tuple describes.
+The second part of the program uses labels to distinguish walking routes from bus routes:
+
+```nemo
+way(walk("library", "market")) .
+way(bus(7, "library", "station")) .
+```
+
+A `walk` tuple contains the starting point and destination.
+A `bus` tuple also includes the bus line as its first value.
+Although `bus(7, "library", "station")` looks like a fact, it is a tuple value, and `bus` is its label, not a predicate.
+The label is part of the value, so `walk("library", "market")` and `("library", "market")` are different values.
+
+A tuple in a condition only matches tuples with the same label and number of values.
+The last rule therefore selects bus routes and ignores walking routes:
+
+```nemo
+busFrom(?line, ?from) :- way(bus(?line, ?from, _)) .
+```
+
+### Tuples as lists
+
+A tuple can contain any number of values, so it can also be used as a list.
+The function `APPEND` returns a tuple with the given value appended to its end.
+The following program finds train journeys and collects their stops:
+
+<Example name="guide/lists" />
+
+The first rule for `trip` starts a list with two towns. The second rule extends a journey by adding the next town to its list of stops. This works for journeys of any length.
+
+`?stops[1]` reads the value at position 1. Positions start at 0, so this is the second stop. `LENGTH` returns the number of values, and `SUBTUPLE` extracts part of the list: here, all stops between the first and last.
+
+:::caution
+If the railway routes formed a loop, journeys could keep revisiting the same stops, and the program would not finish. To stop the recursion, add a [condition that limits the length of each journey](/nemo-doc/guide/computing#programs-that-go-on-forever).
+:::
+
+## Maps
+
+A *map* is a collection of key-value pairs. A *key* identifies a value within the map, such as `title` in `{title: "Emma"}`.
+Maps are useful for describing things with different sets of properties:
+
+<Example name="guide/maps" />
+
+There are two ways to read a map:
+
+- A map with variables in a condition matches only maps with exactly the same keys. The rule for `austen` would not find a book that also has the key `pages`.
+- `?book[title]` reads the value associated with `title`, regardless of the other keys. `HASKEY` checks whether a key is present.
+
+JSON objects imported as values become maps with string keys. A field named `title` in such a map is therefore read as `?book["title"]`.
+
+## Collecting values
+
+The aggregates `#tuple` and `#map` collect a whole group into one value:
+
+<Example name="guide/collect" />
+
+The last rule builds one string for each group. `STR` converts the constants to strings, `#tuple` collects them, and `STRJOIN` joins them with commas.
+
+## Try it yourself
+
+- Find journeys that stop in Erfurt on the way, but do not begin or end there. A condition on one trip to Erfurt and another from Erfurt is enough.
+- Write a rule that builds a map with the first and last stop for each journey to Frankfurt.
+
+See the reference for more on [tuples and maps](/nemo-doc/reference/structures).

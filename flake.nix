@@ -159,20 +159,28 @@
                 let
                   deployBase = "https://knowsys.github.io";
                   deployedAt = "${deployBase}/nemo-doc";
+                  nemoWeb = "https://tools.iccl.inf.tu-dresden.de/nemo/";
                   ignoreUrls = [
                     "http://xmlns.com/foaf/spec/" # no HTTPS
                     "${deployedAt}/404/" # returns 404 by design
+                    "/^http://www\\.wikidata\\.org/entity//" # IRIs in results, which use HTTP
+                  ];
+                  escapeColons = lib.replaceString ":" "\\:";
+                  swapUrls = [
+                    "^${escapeColons deployBase}/:/"
+                    # Nemo Web keeps the program in the fragment, which is no anchor to look for
+                    "^${escapeColons nemoWeb}#.*:${escapeColons nemoWeb}"
                   ];
                 in
                 mkApp {
                   drv = pkgs.writeShellScriptBin "check-links" ''
                     LANG="C.UTF-8" ${pkgs.html-proofer}/bin/htmlproofer \
                     --allow-hash-href \
-                    --assume-extension \
-                    --empty-alt-ignore \
+                    --assume-extension .html \
+                    --ignore-empty-alt \
                     --ignore-status-codes 401 \
-                    --ignore-urls ${pkgs.lib.concatStringsSep "," ignoreUrls} \
-                    --swap-urls "^${lib.replaceString ":" "\\:" deployBase}/:/" \
+                    --ignore-urls "${lib.concatStringsSep "," ignoreUrls}" \
+                    --swap-urls "${lib.concatStringsSep "," swapUrls}" \
                     ${self.packages.${system}.nemo-doc}/dist/
                   '';
                 };

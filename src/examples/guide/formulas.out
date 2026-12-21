@@ -1,0 +1,5 @@
+value(num(1), 1) .
+value(num(2), 2) .
+value(num(3), 3) .
+value(times(num(2), num(3)), 6) .
+value(plus(num(1), times(num(2), num(3))), 7) .

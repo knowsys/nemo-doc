@@ -1,0 +1,18 @@
+ancestor(alice, bob) .
+ancestor(alice, cho) .
+ancestor(alice, daniel) .
+ancestor(alice, eiko) .
+ancestor(cho, daniel) .
+ancestor(cho, eiko) .
+ancestor(finley, eiko) .
+father(alice, bob) .
+father(cho, daniel) .
+mother(alice, cho) .
+mother(cho, eiko) .
+mother(finley, eiko) .
+parent(alice, bob) .
+parent(alice, cho) .
+parent(cho, daniel) .
+parent(cho, eiko) .
+parent(finley, eiko) .
+shared(eiko) .

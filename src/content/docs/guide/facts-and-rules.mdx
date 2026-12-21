@@ -1,0 +1,149 @@
+---
+title: Facts and rules
+description: A first Nemo program, and what it means.
+---
+import Example from '@components/Example.astro';
+
+Suppose we know the parents of some people and want to find out which ancestors Alice and Finley share.
+To answer this by hand, we would collect their parents, the parents of their parents,
+and so on, for both of them, and compare the two lists.
+In Nemo, we simply state what we know and what an ancestor is, and Nemo finds the answer.
+
+<Example name="guide/family" />
+
+The second tab shows the result. You can also run the program in your browser: 
+the link below opens this example in [Nemo Web](/nemo-doc/installation/browser).
+
+## Facts
+
+The program begins with *facts*:
+
+```nemo
+father(alice, bob) .
+```
+
+A fact states that something is true, here that the father of Alice is Bob. 
+`father` is a *predicate*, and `alice` and `bob` are its *arguments*. 
+These arguments are *constants*: identifiers for the two people.
+What the arguments stand for is up to us: we decided that the first one is the child and the second one the father, 
+and we use them in the same way everywhere. 
+Facts and rules end with a full stop.
+
+The facts for a predicate form a table, with one column for each argument and one row for each fact:
+
+| Child | Father |
+|---|---|
+| alice | bob |
+| cho | daniel |
+
+The text after a `%` is a comment. Nemo ignores it.
+
+## Rules
+
+A *rule* uses the facts we already have to derive new ones:
+
+```nemo
+parent(?child, ?father) :- father(?child, ?father) .
+```
+
+Read the symbol `:-` as *if*:
+the left side is true if the right side is true.
+A *variable* starts with `?` and acts as a placeholder for a value.
+So the rule says:
+
+> `?child` has the parent `?father`, if `?child` has the father `?father`.
+
+The left side is called the *head* of the rule,
+and the right side is its *body*.
+Here, each side is one *atom*,
+which is a predicate with its arguments, such as `father(?child, ?father)`.
+
+In the body, an atom is a *condition*, which is true if it *matches* a fact.
+A variable matches any value,
+so the condition matches the fact `father(alice, bob)`,
+with `alice` for `?child` and `bob` for `?father`.
+Within one rule, a variable must match the same value everywhere.
+The atom in the head therefore becomes `parent(alice, bob)`,
+and this is the fact that the rule derives.
+
+The names of variables can be chosen freely, 
+and they matter only within the rule they are used in.
+
+### Several conditions
+
+The last rule of the program has two conditions. 
+The comma between them means *and*:
+
+```nemo
+shared(?ancestor) :-
+    ancestor(alice, ?ancestor), ancestor(finley, ?ancestor) .
+```
+
+Since `?ancestor` must match the same value in both conditions, 
+the rule finds the people who are ancestors of Alice and also of Finley. 
+A *match* of the rule is a choice of values for its variables that makes all its conditions true.
+
+### Safe rules
+
+A rule gets the values of its variables from its body.
+In the following rule, `?who` gets its value from the fact that `person(?who)` matches,
+but nothing gives a value to `?thing`:
+
+```nemo
+person(alice) .
+likes(?who, ?thing) :- person(?who) .
+```
+
+What does Alice like? The rule does not say,
+so Nemo rejects the rule with an error:
+
+```txt wrap
+[N2101] Error: head variable `?thing` is not bound in the rule body
+```
+
+A variable is *bound* if something in the body gives it a value.
+An atom in the body binds its variables to the values in the facts that it matches,
+as `person(?who)` does for `?who`.
+Every `?` variable used in the head needs a value from the body.
+A rule is *safe* when its variables get the values they need in this way.
+
+If you see this error, check the spelling of your variables first:
+a misspelled variable or missing question mark is often the cause.
+
+### Rules that use their own results
+
+The rules for `ancestor` define it in terms of itself:
+
+```nemo
+ancestor(?who, ?parent) :- parent(?who, ?parent) .
+ancestor(?who, ?far) :- ancestor(?who, ?near), parent(?near, ?far) .
+```
+
+The first rule says that parents are ancestors. 
+The second one says that a parent of an ancestor is an ancestor too. 
+Nemo applies the rules until nothing new follows. 
+For Alice, this happens as follows:
+
+| Step | New ancestors of Alice | Because of |
+|---|---|---|
+| 1 | Bob, Cho | the first rule |
+| 2 | Daniel, Eiko | the second rule, since they are the parents of Cho |
+| 3 | none | the parents of Daniel and Eiko are not known |
+
+## Asking why
+
+Nemo can explain its results. 
+In [Nemo Web](/nemo-doc/installation/browser), 
+every row in the result table has a button that brings you
+to the explanation of this fact.
+The explanation of `shared(eiko)` 
+is a tree that leads from this fact 
+down to the three facts about mothers 
+that it depends on. 
+See [Nemo in the browser](/nemo-doc/installation/browser#explaining-results).
+
+## Try it yourself
+
+- Add facts about the parents of Eiko, and see how the result changes.
+- Write a rule for `grandparent`. It needs two conditions.
+- Write a rule for `descendant`, the opposite of `ancestor`.

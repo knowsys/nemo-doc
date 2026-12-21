@@ -1,0 +1,112 @@
+---
+title: Constants, strings and numbers
+description: The values that facts contain, and how rules compare them.
+---
+import Example from '@components/Example.astro';
+
+The facts of the first chapter contain only constants.
+Real data also contains strings, numbers, dates and more.
+The next program adds the full name and the year of birth to each person.
+
+<Example name="guide/people" />
+
+## Kinds of values
+
+The fact `person(alice, "Alice Lee", 1992)` has three values of different kinds:
+
+- `alice` is a **constant**. It identifies one thing, in this case a person.
+- `"Alice Lee"` is a **string**, a sequence of characters written in double quotes.
+- `1992` is an **integer**, a whole number.
+
+A value's kind is also called its *type*.
+
+Nemo represents constants as *IRIs* (Internationalized Resource Identifiers).
+Plain constants such as `alice` are enough for now; the chapter on [linked data](/nemo-doc/guide/linked-data) introduces other ways to write them.
+
+A constant is not a string: `alice` and `"alice"` are two different values,
+and a rule that looks for one of them does not find the other. 
+Use constants to identify the things that your data is about, such as people,
+and strings for text about them, such as their full names.
+Two people can have the same full name, but `alice` stands for only one person.
+
+There are more kinds of values, 
+such as decimal numbers (`2.5`), truth values or *booleans* (`true` and `false`), and dates.
+[Datatypes](/nemo-doc/reference/datatypes) describes all of them.
+
+## Conditions on values
+
+**A fixed value** that appears in an atom 
+only matches the facts that contain it. 
+The first rule asks for the children of Eiko, and nobody else's:
+
+```nemo
+childOfEiko(?child) :- parent(?child, eiko) .
+```
+
+**The sign `_`** matches every value. 
+It is useful for arguments that a rule does not need. 
+In the second rule, it stands in the place of the full name:
+
+```nemo
+bornBefore1950(?who) :- person(?who, _, ?year), ?year < 1950 .
+```
+
+**A comparison** can be a condition alongside an atom.
+In the second rule, `?year < 1950` leaves only the people born before 1950.
+Besides `<`, there are `<=`, `>` and `>=`,
+as well as `=` for equal values and `!=` for different ones.
+Strings can also be compared character by character.
+You can find a description of all such operators 
+in the list of [Built-in functions](/nemo-doc/reference/builtins).
+
+The third rule, for example, uses `!=`:
+
+```nemo
+sibling(?a, ?b) :-
+    parent(?a, ?parent), parent(?b, ?parent), ?a != ?b .
+```
+
+Two variables with different names (e.g. `?a` and `?b`) can still match the same value.
+Without the last condition, everybody with a known parent would be their own sibling.
+
+## Choosing the results
+
+The `@output` *directive* selects which predicates Nemo shows as results.
+Directives start with `@` and give instructions to Nemo:
+
+```nemo
+@output childOfEiko, bornBefore1950, sibling .
+```
+
+Without an `@output`, Nemo shows all predicates of the program,
+including those that only hold intermediate results.
+Declaring output predicates also lets Nemo skip computations that cannot affect those results.
+
+## The same value and the same number
+
+Nemo has several kinds of numbers:
+integers such as `1`, decimals such as `0.5`,
+and floating-point numbers.
+A floating-point number ends with `d` for a *double* (64-bit), as in `1.0d`,
+or with `f` for a *float* (32-bit) as in `1.0f`.
+`1` and `1.0d` are two different values,
+although they represent the same number.
+Therefore, Nemo has two comparisons for equality:
+
+<Example name="guide/equalities" />
+
+- `=` asks whether two values are the same value, of the same kind.
+- `==` asks whether two values stand for the same number.
+
+If a variable occurs twice in a rule, its values are compared as with `=`. 
+
+:::note
+With decimals, `0.1 + 0.2` is `0.3`.
+Floating-point numbers, which most programming languages use,
+only approximate the number that is written: `0.1d + 0.2d` is `0.30000000000000004d`.
+:::
+
+## Try it yourself
+
+- Write a rule for `olderSibling(?older, ?younger)`.
+- Write a rule for the aunts and uncles of a person, who are the siblings of a parent. Your rule should find that Finley is an aunt or uncle of Alice.

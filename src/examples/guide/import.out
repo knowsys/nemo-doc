@@ -1,0 +1,4 @@
+ancestorOfAlice("Bob Lee", 1960) .
+ancestorOfAlice("Cho Tanaka", 1963) .
+ancestorOfAlice("Daniel Tanaka", 1934) .
+ancestorOfAlice("Eiko Tanaka", 1938) .

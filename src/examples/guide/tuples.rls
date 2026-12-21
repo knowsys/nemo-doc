@@ -1,0 +1,15 @@
+% place(name, position), where a position is a pair (column, row)
+place("library", (2, 3)) .   place("station", (2, 5)) .
+place("market", (4, 3)) .
+
+column(?name, ?column) :- place(?name, (?column, _)) .
+below(?name, (?column, ?row + 1)) :- place(?name, (?column, ?row)) .
+
+% A label says what kind of thing a tuple describes
+way(walk("library", "market")) .
+way(bus(7, "library", "station")) .
+way(bus(9, "station", "market")) .
+
+busFrom(?line, ?from) :- way(bus(?line, ?from, _)) .
+
+@output column, below, busFrom .

@@ -1,0 +1,7 @@
+unknownParents(bob) .
+unknownParents(daniel) .
+unknownParents(eiko) .
+onlyChild(alice) .
+notATanaka(alice) .
+notATanaka(bob) .
+notATanaka(finley) .

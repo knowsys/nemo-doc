@@ -1,0 +1,8 @@
+influencedBy("Wolfgang Amadeus Mozart", "Johann Sebastian Bach") .
+influencedBy("Wolfgang Amadeus Mozart", "Johann Joseph Fux") .
+influencedBy("Wolfgang Amadeus Mozart", "Josef Mysliveček") .
+influencedBy("Johann Sebastian Bach", "Antonio Vivaldi") .
+influencedBy("Johann Sebastian Bach", "Johann Georg Pisendel") .
+influencedBy("Johann Sebastian Bach", "Johann Pachelbel") .
+influencedBy("Antonio Vivaldi", "Arcangelo Corelli") .
+influencedBy("Antonio Vivaldi", "Giuseppe Torelli") .

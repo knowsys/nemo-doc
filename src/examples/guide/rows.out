@@ -1,0 +1,3 @@
+row(_:0, "Alice Lee", "Dresden") .
+row(_:1, "Bob Lee", "Leipzig") .
+row(_:2, "Cho Tanaka", "Leipzig") .

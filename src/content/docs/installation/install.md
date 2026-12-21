@@ -1,31 +1,43 @@
 ---
-title: Installing Nemo
+title: Installation
+description: Getting the command-line tool nmo as a download, with Nix, or from source.
 ---
 
-Nemo can be obtained as a precompiled binary, as a nix flake or built from source. Note that precompiled binaries might not be available for all platforms.
+This page explains how to install the command-line tool `nmo`. To use Nemo [in the browser](/nemo-doc/installation/browser), you do not need to install anything.
 
-## Obtaining binaries
+## Download
 
-The Nemo Rule Engine is available as a precompiled binary for Windows, Linux, and macOS. You can download the latest version from the [Nemo releases page](https://github.com/knowsys/nemo/releases).
-The linux version depends on `libssl` and `libcrypto`, which are usually installed by default on most distributions
-(for example via the `libssl3` package on Ubuntu or `openssl` on Fedora).
+The [releases page](https://github.com/knowsys/nemo/releases) has archives for Linux, macOS and Windows:
 
-## Using the Nix flake
+| System | Archive |
+|---|---|
+| Linux | `nemo_v0.12.0_x86_64-unknown-linux-gnu.tar.gz`, or `aarch64` for ARM processors |
+| macOS | `nemo_v0.12.0_aarch64-apple-darwin.tar.gz`, or `x86_64` for Intel processors |
+| Windows | `nemo_v0.12.0_x86_64-pc-windows-msvc.zip` |
 
-Nemo is also available as a package for the
-[nix](https://nixos.org/manual/nix/stable/) package manager. This allows several different ways of using it. For example, you can directly run Nemo without installing it:
+Unpack the archive and move `nmo` (`nmo.exe` on Windows) to a directory where your system looks for programs, as listed in the `PATH` environment variable. Then check the installation:
 
 ```bash
-nix run github:knowsys/nemo
+nmo --version
 ```
 
-Instead of running it directly, you can also just start a shell that has `nmo` in its path (again without installing it):
+The archive also contains `nemo-language-server`, which provides code checking and other features for [VS Code](/nemo-doc/installation/vscode) and other editors.
+
+## Nix
+
+For the [Nix](https://nixos.org/) package manager, Nemo provides a [flake](https://wiki.nixos.org/wiki/Flakes) that defines its packages and build environment. Run Nemo with:
+
+```bash
+nix run github:knowsys/nemo -- my-program.rls
+```
+
+To start a shell in which `nmo` is available, use:
 
 ```bash
 nix shell github:knowsys/nemo
 ```
 
-The [nix flake](https://nixos.wiki/wiki/Flakes) also provides several other outputs, among it a **package** allowing you to add Nemo to, e.g., a system configuration or a [home-manager](https://github.com/nix-community/home-manager/). First, add Nemo a as a flake input:
+To add Nemo to a system configuration or to [Home Manager](https://github.com/nix-community/home-manager/), first add the flake as an input:
 
 ```nix
 {
@@ -39,56 +51,39 @@ The [nix flake](https://nixos.wiki/wiki/Flakes) also provides several other outp
 }
 ```
 
-Then, you can, e.g., add Nemo to a system configuration to have it installed permanently, where `system` is the appropriate system type, e.g., `x86_64-linux`.
+Then add the package, using your platform, such as `x86_64-linux`, for `system`:
 
-```toml
-environment.systemPackages = [ nemo.packages."system".nemo ];
+```nix
+environment.systemPackages = [ nemo.packages."${system}".nemo ];
 ```
 
-There is also an **overlay** that can be applied to a `nixpkgs` instance:
+You can also use an overlay to add Nemo's packages to `nixpkgs`:
 
-```toml
+```nix
 nixpkgs.overlays = [ nemo.overlays.default ];
 environment.systemPackages = [ pkgs.nemo ];
 ```
 
-We also provide the [Python](/nemo-doc/installation/python) and [Javascript](/nemo-doc/installation/wasm) bindings as flake outputs (`packages.*.nemo-python`, `packages.*.nemo-wasm`). There are even `pypthon` and `nodejs` packages that have the respective bindings available, so you can, e.g., run a `python` interpreter with Nemo bindings by executing
+The flake also provides the [Python](/nemo-doc/installation/python) and [JavaScript](/nemo-doc/installation/wasm) packages as `nemo-python` and `nemo-wasm`. These commands start a Python or Node.js interpreter with the corresponding package available:
 
 ```bash
 nix run github:knowsys/nemo#python3
-```
-
-and, similarly, a `nodejs` interpreter with Nemo bindings by executing
-
-```bash
 nix run github:knowsys/nemo#nodejs
 ```
 
-As with the main Nemo package, you can also start a shell with these interpreters in the path or add them to, e.g., a system configuration.
-
-Lastly, for development on Nemo, the flake provides a **devShell** that has an appropriate rust toolchain and `rust-analyzer` in its path. From the source directory, run:
-
-```bash
-nix develop
-```
+To work on Nemo itself, run `nix develop` in its source directory to start a shell with the development tools.
 
 ## Building from source
 
-To build your own version from source, you need to have an up-to-date installation of (nightly) Rust.
-You can ensure you are on the latest version by running:
+Nemo is written in Rust.
+To build it you need the current stable version of the [Rust compiler](https://rustup.rs/). 
+Download Nemo's source code and build the tool:
 
 ```bash
-rustup update nightly
+git clone https://github.com/knowsys/nemo.git
+cd nemo
+cargo build --release
 ```
 
-Moreover, Nemo requires the following dependency on Linux/Unix systems:
+The resulting executable is `target/release/nmo` (`target/release/nmo.exe` on Windows).
 
-- OpenSSL development packages (e.g., `libssl-dev` on Ubuntu or `openssl-devel` on Fedora)
-
-Download the source code (from a release or this repository) and run
-
-```bash
-cargo build -r
-```
-
-This will create the command-line client nmo in the directory `./target/release/`.
